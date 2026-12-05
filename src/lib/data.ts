@@ -1,0 +1,202 @@
+export type Category = {
+  slug: string;
+  name: string;
+  emoji: string;
+  tint: string;
+};
+
+export type Product = {
+  id: string;
+  name: string;
+  brand: string;
+  category: string;
+  price: number;
+  oldPrice?: number;
+  unit: string;
+  emoji: string;
+  /** Foto del producto en /public/productos (Open Food Facts, CC BY-SA) */
+  image?: string;
+  barcode?: string;
+  local?: boolean;
+  description: string;
+};
+
+export const categories: Category[] = [
+  { slug: "carnes-pescados", name: "Pescados y fiambres", emoji: "🐟", tint: "#dcebf2" },
+  { slug: "lacteos", name: "Lácteos y quesos", emoji: "🧀", tint: "#fbf0d2" },
+  { slug: "panaderia", name: "Panadería", emoji: "🥖", tint: "#f3e3d0" },
+  { slug: "despensa", name: "Despensa", emoji: "🫙", tint: "#ede4f2" },
+  { slug: "bebidas", name: "Bebidas y cervezas", emoji: "🍺", tint: "#f9dfdf" },
+  { slug: "galletas-snacks", name: "Galletas y snacks", emoji: "🍪", tint: "#f5e6d8" },
+];
+
+type Seed = Omit<Product, "image" | "id"> & { id?: string };
+
+function p(seed: Seed): Product {
+  const id = seed.id ?? slugify(`${seed.brand} ${seed.name}`);
+  return { ...seed, id, image: seed.barcode ? `/productos/${seed.barcode}.jpg` : undefined };
+}
+
+function slugify(s: string) {
+  return s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+}
+
+export const products: Product[] = [
+  // Pescados y fiambres
+  p({ barcode: "7809611719171", name: "Filete de salmón atlántico", brand: "Aqua", category: "carnes-pescados", price: 13990, oldPrice: 15990, unit: "1 kg aprox.", emoji: "🍣", local: true, description: "Filete de salmón atlántico congelado, sin espinas. Cultivado en el sur de Chile." }),
+  p({ barcode: "7809611719188", name: "Porciones de salmón atlántico", brand: "Aqua", category: "carnes-pescados", price: 8990, unit: "500 g", emoji: "🍣", local: true, description: "Porciones individuales de salmón listas para el sartén o el horno." }),
+  p({ barcode: "7801268002248", name: "Salmón en trozos al agua", brand: "Angelmó", category: "carnes-pescados", price: 2990, unit: "190 g", emoji: "🥫", description: "Trozos de salmón en conserva, ideales para ensaladas y sándwiches." }),
+  p({ barcode: "7801907012492", name: "Jamón planchado", brand: "San Jorge", category: "carnes-pescados", price: 1990, unit: "200 g", emoji: "🥓", description: "Jamón planchado laminado, para el pan de once." }),
+  p({ barcode: "7801930018195", name: "Jamón de pierna acaramelado", brand: "PF", category: "carnes-pescados", price: 2690, oldPrice: 2990, unit: "200 g", emoji: "🥓", description: "Jamón de pierna con un toque acaramelado, laminado." }),
+  p({ barcode: "7801930000039", name: "Salchichas de pavo", brand: "PF", category: "carnes-pescados", price: 1990, unit: "10 un", emoji: "🌭", description: "Salchichas de pavo, perfectas para completos." }),
+
+  // Lácteos y quesos
+  p({ barcode: "7801930018829", name: "Queso mantecoso laminado", brand: "Frutillar", category: "lacteos", price: 4290, oldPrice: 4990, unit: "250 g", emoji: "🧀", local: true, description: "Queso mantecoso suave del sur, laminado y listo para servir." }),
+  p({ barcode: "7808743606458", name: "Queso mantecoso laminado con merkén", brand: "Arquenco", category: "lacteos", price: 3690, unit: "250 g", emoji: "🧀", local: true, description: "Queso mantecoso con merkén, el ají ahumado tradicional del sur." }),
+  p({ barcode: "7802920116013", name: "Queso parmesano rallado", brand: "Colun", category: "lacteos", price: 1690, unit: "40 g", emoji: "🧀", local: true, description: "Parmesano rallado de Colun, cooperativa lechera de La Unión." }),
+  p({ barcode: "7802920009070", name: "Yoghurt batido natural", brand: "Colun", category: "lacteos", price: 490, unit: "120 g", emoji: "🥛", local: true, description: "Yoghurt natural sin azúcar añadida, 0% materia grasa." }),
+  p({ barcode: "7802900001308", name: "Leche natural entera", brand: "Soprole", category: "lacteos", price: 1190, unit: "1 L", emoji: "🥛", description: "Leche entera larga vida." }),
+  p({ barcode: "7802900121013", name: "Mantequilla con sal", brand: "Soprole", category: "lacteos", price: 3290, oldPrice: 3690, unit: "250 g", emoji: "🧈", description: "Mantequilla con sal, cremosa y fácil de untar." }),
+
+  // Panadería
+  p({ barcode: "7803468001762", name: "Pan integral multigrano", brand: "Castaño", category: "panaderia", price: 2990, unit: "600 g", emoji: "🍞", description: "Pan de molde integral con semillas." }),
+  p({ barcode: "7803468002264", name: "Pan centeno maravilla", brand: "Castaño", category: "panaderia", price: 2890, unit: "540 g", emoji: "🍞", description: "Pan de centeno con semillas de maravilla, estilo alemán." }),
+  p({ barcode: "7803403003271", name: "Pan blanco de molde", brand: "Ideal", category: "panaderia", price: 2490, oldPrice: 2790, unit: "1 un", emoji: "🍞", description: "Pan de molde blanco, suave y esponjoso." }),
+  p({ barcode: "7803403004018", name: "Pan completo artesano brioche", brand: "Ideal", category: "panaderia", price: 2690, unit: "6 un", emoji: "🌭", description: "Pan brioche para completos." }),
+
+  // Despensa
+  p({ barcode: "7802810012029", name: "Aceite vegetal", brand: "Belmont", category: "despensa", price: 3290, unit: "1 L", emoji: "🫒", description: "Aceite vegetal para todo uso." }),
+  p({ barcode: "7801420000044", name: "Arroz para sushi", brand: "Tucapel", category: "despensa", price: 2490, unit: "400 g", emoji: "🍚", description: "Arroz de grano corto, ideal para sushi." }),
+  p({ barcode: "7613033907289", name: "Café instantáneo Tradición", brand: "Nescafé", category: "despensa", price: 6990, oldPrice: 7990, unit: "150 g", emoji: "☕", description: "Café instantáneo tradicional en tarro." }),
+  p({ barcode: "7801875002150", name: "Té negro con arándanos y maqui", brand: "Supremo", category: "despensa", price: 2290, unit: "20 bolsitas", emoji: "🍵", local: true, description: "Té negro con arándanos y maqui, el superfruto nativo del sur." }),
+  p({ barcode: "7801875047113", name: "Té Ceylán premium", brand: "Supremo", category: "despensa", price: 1990, unit: "20 bolsitas", emoji: "🍵", description: "Té negro Ceylán en bolsitas." }),
+  p({ barcode: "7802950009408", name: "Manjar tradicional", brand: "Nestlé", category: "despensa", price: 1490, unit: "200 g", emoji: "🍯", description: "Manjar tradicional, para pan, postres y kuchen." }),
+  p({ barcode: "7613030049883", name: "Leche condensada", brand: "Nestlé", category: "despensa", price: 2290, unit: "397 g", emoji: "🥫", description: "Leche condensada azucarada en tarro." }),
+  p({ barcode: "7802810034052", name: "Dulce de membrillo", brand: "Watt's", category: "despensa", price: 2190, unit: "250 g", emoji: "🍐", description: "Dulce de membrillo, ideal con queso." }),
+
+  // Bebidas
+  p({ barcode: "7802107000869", name: "Cerveza Torobayo", brand: "Kunstmann", category: "bebidas", price: 2290, oldPrice: 2690, unit: "500 ml", emoji: "🍺", local: true, description: "Cerveza ale ámbar elaborada en Valdivia. Venta solo a mayores de 18 años." }),
+  p({ barcode: "7802100020130", name: "Cerveza lager", brand: "Escudo", category: "bebidas", price: 990, unit: "350 ml", emoji: "🍺", description: "Cerveza lager en lata. Venta solo a mayores de 18 años." }),
+  p({ barcode: "7802810006677", name: "Néctar de damasco", brand: "Watt's", category: "bebidas", price: 490, unit: "200 ml", emoji: "🧃", description: "Néctar de damasco en caja individual." }),
+
+  // Galletas y snacks
+  p({ barcode: "7802215512261", name: "Galletas Frac clásica", brand: "Costa", category: "galletas-snacks", price: 990, unit: "130 g", emoji: "🍪", description: "Galletas de chocolate rellenas con crema de vainilla." }),
+  p({ barcode: "7802215501968", name: "Galletas Soda", brand: "Costa", category: "galletas-snacks", price: 690, oldPrice: 890, unit: "180 g", emoji: "🍘", description: "Galletas de soda clásicas." }),
+  p({ barcode: "7613032590369", name: "Galletas Niza", brand: "McKay", category: "galletas-snacks", price: 890, unit: "150 g", emoji: "🍪", description: "Galletas Niza, clásicas para la once." }),
+  p({ barcode: "7802230082831", name: "Galletas Criollitas", brand: "McKay", category: "galletas-snacks", price: 790, unit: "100 g", emoji: "🍘", description: "Galletas saladas Criollitas." }),
+  p({ barcode: "7613030612339", name: "Chocolate Super 8", brand: "Nestlé", category: "galletas-snacks", price: 390, unit: "29 g", emoji: "🍫", description: "Barra de galleta bañada en chocolate." }),
+];
+
+export const branches = ["Puerto Montt", "Puerto Varas", "Osorno", "Valdivia", "Castro", "Coyhaique"];
+
+export function getCategory(slug: string) {
+  return categories.find((c) => c.slug === slug);
+}
+
+export function getProduct(id: string) {
+  return products.find((p) => p.id === id);
+}
+
+export function discountPct(p: Product) {
+  return p.oldPrice ? Math.round((1 - p.price / p.oldPrice) * 100) : 0;
+}
+
+export function formatCLP(n: number) {
+  return new Intl.NumberFormat("es-CL", { style: "currency", currency: "CLP", maximumFractionDigits: 0 }).format(n);
+}
+
+export const FREE_SHIPPING_FROM = 35000;
+export const SHIPPING_COST = 2990;
+
+/** Precio por kg / L / un, calculado desde el formato ("250 g", "1 L", "10 un"…). */
+export function unitPrice(p: Product): string | null {
+  const m = p.unit.replace(",", ".").match(/([\d.]+)\s*(kg|g|l|ml|un|bolsitas)/i);
+  if (!m) return null;
+  const n = parseFloat(m[1]);
+  const u = m[2].toLowerCase();
+  const [qty, label] =
+    u === "g" ? [n / 1000, "kg"] : u === "kg" ? [n, "kg"] : u === "ml" ? [n / 1000, "lt"] : u === "l" ? [n, "lt"] : [n, "un"];
+  if (!qty) return null;
+  return `${formatCLP(Math.round(p.price / qty))} x ${label}`;
+}
+
+/** Valoración de muestra (3,6 – 4,9), estable por producto. */
+export function rating(p: Product) {
+  let h = 0;
+  for (const c of p.id) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  return (3.6 + (h % 14) / 10).toFixed(1);
+}
+
+/** Subcategorías para el mega menú (todas enlazan a su categoría en la maqueta). */
+export const subcategories: Record<string, { title: string; links: string[] }[]> = {
+  "carnes-pescados": [
+    { title: "Pescados", links: ["Salmón", "Merluza austral", "Reineta", "Congrio"] },
+    { title: "Mariscos", links: ["Choritos", "Machas", "Camarones", "Locos"] },
+    { title: "Fiambres", links: ["Jamón", "Salame", "Arrollado", "Queso de cabeza"] },
+    { title: "Cecinas", links: ["Salchichas", "Longanizas", "Vienesas"] },
+  ],
+  lacteos: [
+    { title: "Leches", links: ["Entera", "Semidescremada", "Sin lactosa", "Cultivada"] },
+    { title: "Yoghurt", links: ["Batido", "Natural", "Protein", "Kéfir"] },
+    { title: "Quesos", links: ["Mantecoso", "Gauda", "Chanco", "Parmesano"] },
+    { title: "Mantequillas y cremas", links: ["Mantequilla", "Crema de leche", "Margarina"] },
+  ],
+  panaderia: [
+    { title: "Pan de molde", links: ["Blanco", "Integral", "Centeno", "Sin gluten"] },
+    { title: "Pan del día", links: ["Marraqueta", "Hallulla", "Pan amasado"] },
+    { title: "Pastelería", links: ["Kuchen", "Tortas", "Queques", "Berlines"] },
+    { title: "Completos y hamburguesas", links: ["Pan de completo", "Pan brioche", "Pan hamburguesa"] },
+  ],
+  despensa: [
+    { title: "Aceites y aderezos", links: ["Aceite vegetal", "Aceite de oliva", "Mayonesa", "Ketchup"] },
+    { title: "Arroz, pastas y legumbres", links: ["Arroz", "Tallarines", "Lentejas", "Porotos"] },
+    { title: "Café y té", links: ["Café instantáneo", "Café en grano", "Té negro", "Hierbas"] },
+    { title: "Dulces y conservas", links: ["Manjar", "Mermeladas", "Leche condensada", "Conservas de mar"] },
+  ],
+  bebidas: [
+    { title: "Cervezas", links: ["Lager", "Ale", "Artesanales del sur", "Sin alcohol"] },
+    { title: "Jugos y néctares", links: ["Néctares", "Jugos naturales", "Jugos en polvo"] },
+    { title: "Aguas", links: ["Con gas", "Sin gas", "Saborizadas"] },
+    { title: "Bebidas", links: ["Gaseosas", "Energéticas", "Isotónicas"] },
+  ],
+  "galletas-snacks": [
+    { title: "Galletas dulces", links: ["Rellenas", "Bañadas", "De mantequilla", "Obleas"] },
+    { title: "Galletas saladas", links: ["Soda", "Agua", "Integrales"] },
+    { title: "Chocolates", links: ["Barras", "Bombones", "Tabletas"] },
+    { title: "Snacks salados", links: ["Papas fritas", "Maní", "Ramitas"] },
+  ],
+};
+
+/** Compras de la semana (dato de muestra, estable por producto). */
+export function weeklyPurchases(p: Product) {
+  let h = 7;
+  for (const c of p.id) h = (h * 37 + c.charCodeAt(0)) >>> 0;
+  return 280 + (h % 1700);
+}
+
+/** Cantidad de opiniones (dato de muestra, estable por producto). */
+export function reviewCount(p: Product) {
+  let h = 3;
+  for (const c of p.id) h = (h * 41 + c.charCodeAt(0)) >>> 0;
+  return 4 + (h % 180);
+}
+
+export function normalize(s: string) {
+  return s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+}
+
+/**
+ * Busca sin tildes y exigiendo todas las palabras.
+ * Primero en nombre y marca; si no hay coincidencias, amplía a categoría y descripción.
+ */
+export function searchProducts(q: string): Product[] {
+  const words = normalize(q.trim()).split(/\s+/).filter(Boolean);
+  if (!words.length) return [];
+  const match = (text: string) => {
+    const hay = normalize(text);
+    return words.every((w) => hay.includes(w));
+  };
+  const direct = products.filter((p) => match(`${p.name} ${p.brand}`));
+  if (direct.length) return direct;
+  return products.filter((p) => match(`${p.name} ${p.brand} ${getCategory(p.category)?.name ?? ""} ${p.description}`));
+}
