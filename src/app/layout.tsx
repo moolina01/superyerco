@@ -7,6 +7,7 @@ import { Footer } from "@/components/Footer";
 import { WhatsAppButton } from "@/components/WhatsAppButton";
 import { WelcomeCoupon } from "@/components/Coupon";
 import { SiteChrome } from "@/components/SiteChrome";
+import { SocialBand } from "@/components/SocialBand";
 import "./globals.css";
 
 const body = DM_Sans({ variable: "--font-body", subsets: ["latin"] });
@@ -27,6 +28,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           </SiteChrome>
           <main className="flex-1">{children}</main>
           <SiteChrome>
+            <SocialBand />
             <Footer />
             <WhatsAppButton />
           </SiteChrome>
