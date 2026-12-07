@@ -157,7 +157,7 @@ export function HeroBanners() {
 
   useEffect(() => {
     if (paused) return;
-    const t = setInterval(() => setIndex((i) => (i + 1) % slides.length), 6000);
+    const t = setInterval(() => setIndex((i) => (i + 1) % slides.length), 3500);
     return () => clearInterval(t);
   }, [paused]);
 

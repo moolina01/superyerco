@@ -55,3 +55,16 @@ body {
   background-clip: text;
   color: transparent;
 }
+
+/* Aparición sutil al hacer scroll (ver components/Reveal.tsx) */
+[data-reveal] {
+  transition:
+    opacity 0.7s ease-out,
+    transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+[data-reveal="hidden"] {
+  opacity: 0;
+  transform: translateY(28px);
+  transition: none;
+}

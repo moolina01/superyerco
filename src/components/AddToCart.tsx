@@ -28,25 +28,31 @@ export function AddToCart({
     );
   }
 
+  const btn = size === "lg" ? "h-12 w-12" : "h-8 w-8 sm:h-10 sm:w-10";
+  const icon = size === "lg" ? "h-6 w-6" : "h-5 w-5 sm:h-6 sm:w-6";
+
   return (
-    <div className={`${h} flex w-full items-center justify-between overflow-hidden ${shape} bg-copihue text-white`}>
+    <div className={`${h} flex w-full items-center justify-between rounded-full bg-copihue px-1 text-white shadow-sm`}>
       <button
         onClick={() => setQty(id, qty - 1)}
-        aria-label="Quitar uno"
-        className="grid h-full w-10 place-items-center text-2xl font-bold transition hover:bg-copihue-dark sm:w-14"
+        aria-label={qty === 1 ? "Quitar del carro" : "Quitar uno"}
+        className={`${btn} grid shrink-0 place-items-center rounded-full transition hover:bg-white/15 active:scale-90`}
       >
-        −
+        <svg viewBox="0 0 24 24" className={icon} fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden>
+          <path d="M5 12h14" />
+        </svg>
       </button>
-      <span className="font-semibold tabular-nums">
+      <span key={qty} className="animate-pop font-bold tabular-nums" aria-live="polite">
         {qty}
-        <span className={size === "lg" ? "" : "hidden sm:inline"}> en carro</span>
       </span>
       <button
         onClick={() => setQty(id, qty + 1)}
         aria-label="Agregar uno"
-        className="grid h-full w-10 place-items-center text-2xl font-bold transition hover:bg-copihue-dark sm:w-14"
+        className={`${btn} grid shrink-0 place-items-center rounded-full bg-copihue-dark transition hover:brightness-110 active:scale-90`}
       >
-        +
+        <svg viewBox="0 0 24 24" className={icon} fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden>
+          <path d="M12 5v14M5 12h14" />
+        </svg>
       </button>
     </div>
   );

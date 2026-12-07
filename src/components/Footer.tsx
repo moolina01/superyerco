@@ -95,8 +95,8 @@ function PaymentChip({ children, className = "" }: { children: React.ReactNode; 
 
 function PaymentMethods() {
   return (
-    <div className="grid grid-cols-3 gap-2">
-      <PaymentChip className="col-span-3 h-12">
+    <div className="grid grid-cols-2 gap-2">
+      <PaymentChip className="col-span-2 h-12">
         <span>
           <span className="block text-lg font-black tracking-tight">
             Webpay<span className="text-copihue">.</span>
@@ -112,18 +112,6 @@ function PaymentMethods() {
           <span className="absolute left-0 top-0 h-5 w-5 rounded-full bg-[#eb001b]" />
           <span className="absolute right-0 top-0 h-5 w-5 rounded-full bg-[#f79e1b] mix-blend-multiply" />
         </span>
-      </PaymentChip>
-      <PaymentChip>
-        <span className="text-[12px] font-extrabold text-[#c8102e]">Redcompra</span>
-      </PaymentChip>
-      <PaymentChip>
-        <span className="rounded bg-[#2e77bb] px-1 py-1 text-[9px] font-bold leading-tight text-white">AMERICAN<br />EXPRESS</span>
-      </PaymentChip>
-      <PaymentChip>
-        <span className="text-[11px] font-bold text-[#004a97]">Diners Club</span>
-      </PaymentChip>
-      <PaymentChip>
-        <span className="text-[11px] font-bold">Transferencia</span>
       </PaymentChip>
     </div>
   );
