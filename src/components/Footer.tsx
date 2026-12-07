@@ -39,7 +39,7 @@ const help = [
   {
     title: "Nuestros locales",
     href: "#",
-    text: `${branches.length} sucursales en el sur`,
+    text: `${branches.length} sucursales en el Gran Concepción`,
     icon: (
       <Icon>
         <path d="M24 44s14-12.5 14-24a14 14 0 10-28 0c0 11.5 14 24 14 24z" />
@@ -50,7 +50,7 @@ const help = [
   {
     title: "Problemas con tu pedido",
     text: "Escríbenos por WhatsApp",
-    href: whatsappUrl("Hola Supermercado Yerco, tengo un problema con mi pedido."),
+    href: whatsappUrl("Hola Yerko Mayorista, tengo un problema con mi pedido."),
     icon: (
       <Icon>
         <circle cx="20" cy="15" r="7" />
@@ -65,11 +65,11 @@ const help = [
 const columns = [
   {
     title: "Nosotros",
-    links: ["Quiénes somos", "Productores del sur", "Club Yerco", "Recetas del sur", "Trabaja con nosotros", "Proveedores"],
+    links: ["Quiénes somos", "Nuestras marcas", "Club Yerko", "Recetas", "Trabaja con nosotros", "Proveedores"],
   },
   {
     title: "Servicio al cliente",
-    links: ["Centro de ayuda", "Despacho y retiro", "Cambios y devoluciones", "Seguimiento de pedido", "Compra para empresas", "Giftcard Yerco"],
+    links: ["Centro de ayuda", "Despacho y retiro", "Cambios y devoluciones", "Seguimiento de pedido", "Compra para empresas", "Giftcard Yerko"],
   },
   {
     title: "Información legal",
@@ -131,9 +131,9 @@ function PaymentMethods() {
 
 export function Footer() {
   return (
-    <footer className="mt-32 bg-[#13261d] text-crema/80">
+    <footer className="mt-32 bg-[#06331a] text-crema/80">
       {/* Tarjeta de ayuda flotante */}
-      <div className="mx-auto max-w-7xl px-4">
+      <div className="shell">
         <div className="relative -top-16 -mb-6 grid grid-cols-2 overflow-hidden rounded-3xl bg-musgo text-tinta shadow-xl lg:grid-cols-4">
           {help.map((h, i) => (
             <a
@@ -151,23 +151,23 @@ export function Footer() {
       </div>
 
       {/* Marca */}
-      <div className="mx-auto flex max-w-7xl flex-col gap-4 border-b border-crema/10 px-4 pb-10 md:flex-row md:items-center md:justify-between">
-        <Link href="/" aria-label="Supermercado Yerco, inicio">
-          <Logo />
+      <div className="shell flex flex-col gap-4 border-b border-crema/10 pb-10 md:flex-row md:items-center md:justify-between">
+        <Link href="/" aria-label="Yerko Mayorista, inicio">
+          <Logo tagline />
         </Link>
         <p className="max-w-md text-crema/70">
-          El supermercado del sur de Chile. Productos frescos y de productores locales, de Temuco a Coyhaique.
+          Tu socio en el ahorro. Precios mayoristas para tu casa, tu almacén y tu negocio.
         </p>
       </div>
 
-      <div className="mx-auto mt-12 grid max-w-7xl gap-12 px-4 pb-14 lg:grid-cols-[1fr_320px] lg:gap-0">
+      <div className="shell mt-12 grid gap-12 pb-14 lg:grid-cols-[1fr_320px] lg:gap-0">
         <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.2fr_1fr_1fr_1fr] lg:pr-12">
           {/* Categorías: columna destacada */}
           <div>
             <p className="text-xl font-bold text-white">Categorías</p>
             <ul className="mt-5 space-y-4">
               <li>
-                <Link href="/ofertas" className="flex items-center gap-3 font-semibold text-[#f6e58d] hover:underline">
+                <Link href="/ofertas" className="flex items-center gap-3 font-semibold text-sol hover:underline">
                   <CategoryIcon slug="ofertas" className="h-6 w-6 shrink-0" /> Ofertas
                 </Link>
               </li>
@@ -200,7 +200,7 @@ export function Footer() {
             <p className="text-xl font-bold text-white">Descubre</p>
             <a href="#" className="mt-4 flex items-center gap-3">
               <span className="font-display text-2xl font-bold leading-none text-white">
-                Club <span className="text-[#8fd19e]">Yerco</span>
+                Club <span className="text-sol">Yerko</span>
               </span>
             </a>
           </div>
@@ -229,8 +229,8 @@ export function Footer() {
 
       {/* Franja legal */}
       <div className="border-t border-crema/10">
-        <div className="mx-auto flex max-w-7xl flex-col gap-3 px-4 py-6 text-sm text-crema/60 md:flex-row md:pr-24 md:items-center md:justify-between">
-          <p>© 2026 Supermercado Yerco · Supermercados del sur de Chile</p>
+        <div className="shell flex flex-col gap-3 py-6 text-sm text-crema/60 md:flex-row md:pr-24 md:items-center md:justify-between">
+          <p>© 2026 Yerko Mayorista · Tu socio en el ahorro</p>
           <nav className="flex flex-wrap gap-x-5 gap-y-1">
             <a href="#" className="hover:text-white">Términos y condiciones</a>
             <a href="#" className="hover:text-white">Privacidad</a>
@@ -238,7 +238,7 @@ export function Footer() {
             <a href="#" className="hover:text-white">Libro de reclamos</a>
           </nav>
         </div>
-        <p className="mx-auto max-w-7xl px-4 pb-6 text-xs text-crema/40">
+        <p className="shell pb-6 text-xs text-crema/40">
           Maqueta de diseño. Precios, promociones y valoraciones referenciales. Fotos de productos:{" "}
           <a href="https://world.openfoodfacts.org" target="_blank" rel="noreferrer" className="underline">Open Food Facts</a>, CC BY-SA.
         </p>

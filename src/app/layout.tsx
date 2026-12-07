@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { DM_Sans, Fraunces } from "next/font/google";
+import { Baloo_2, DM_Sans } from "next/font/google";
 import { CartProvider } from "@/components/CartProvider";
 import { Header } from "@/components/Header";
 import { CartDrawer } from "@/components/CartDrawer";
@@ -8,11 +8,11 @@ import { WhatsAppButton } from "@/components/WhatsAppButton";
 import "./globals.css";
 
 const body = DM_Sans({ variable: "--font-body", subsets: ["latin"] });
-const heading = Fraunces({ variable: "--font-heading", subsets: ["latin"] });
+const heading = Baloo_2({ variable: "--font-heading", subsets: ["latin"], weight: ["600", "700", "800"] });
 
 export const metadata: Metadata = {
-  title: "Super Yerco · El supermercado del sur",
-  description: "Maqueta interactiva de supermercado online del sur de Chile.",
+  title: "Yerko Mayorista · Tu socio en el ahorro",
+  description: "Maqueta interactiva del supermercado mayorista online Yerko.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

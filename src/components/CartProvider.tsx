@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
-import { branches, getProduct, type Product } from "@/lib/data";
+import { branches, getProduct, linePrice, type Product } from "@/lib/data";
 
 type CartLine = { product: Product; qty: number };
 
@@ -44,7 +44,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         const data = JSON.parse(raw);
         // eslint-disable-next-line react-hooks/set-state-in-effect
         if (data.items) setItems(data.items);
-        if (data.branch) setBranch(data.branch);
+        if (branches.includes(data.branch)) setBranch(data.branch);
         if (data.delivery) setDelivery(data.delivery);
       }
     } catch {}
@@ -86,8 +86,8 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     return {
       lines,
       count: lines.reduce((s, l) => s + l.qty, 0),
-      subtotal: lines.reduce((s, l) => s + l.qty * l.product.price, 0),
-      savings: lines.reduce((s, l) => s + l.qty * ((l.product.oldPrice ?? l.product.price) - l.product.price), 0),
+      subtotal: lines.reduce((s, l) => s + l.qty * linePrice(l.product, l.qty), 0),
+      savings: lines.reduce((s, l) => s + l.qty * ((l.product.oldPrice ?? l.product.price) - linePrice(l.product, l.qty)), 0),
       qtyOf: (id) => items[id] ?? 0,
       setQty,
       add,

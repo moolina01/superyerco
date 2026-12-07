@@ -2,12 +2,14 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
-import { branches, categories, formatCLP, products, searchProducts, subcategories } from "@/lib/data";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { branches, categories, formatCLP, normalize, products, searchProducts, searchSuggestions, subcategories } from "@/lib/data";
 import { useCart } from "./CartProvider";
 import { ProductTile } from "./ProductCard";
 import { CategoryIcon } from "./CategoryIcon";
-import { Logo } from "./Logo";
+import { LogoBadge } from "./Logo";
+import { MobileMenu } from "./MobileMenu";
+import { DeliveryIcon } from "./DeliveryIcons";
 
 /** Cierra un popover al hacer clic fuera de él. */
 function useClickOutside<T extends HTMLElement>(onOutside: () => void) {
@@ -28,47 +30,175 @@ const Chevron = ({ open }: { open: boolean }) => (
   </svg>
 );
 
+const RECENT_KEY = "yerko:busquedas";
+
+function readRecent(): string[] {
+  try {
+    const v = JSON.parse(localStorage.getItem(RECENT_KEY) ?? "[]");
+    return Array.isArray(v) ? v.filter((x) => typeof x === "string") : [];
+  } catch {
+    return [];
+  }
+}
+
+function writeRecent(list: string[]) {
+  try {
+    localStorage.setItem(RECENT_KEY, JSON.stringify(list));
+  } catch {}
+}
+
+/** Escribe el término resaltando en negrita lo que completa la sugerencia (como Jumbo/Lider). */
+function Highlight({ term, q }: { term: string; q: string }) {
+  const nt = normalize(term);
+  const nq = normalize(q.trim());
+  const i = nq ? nt.indexOf(nq) : -1;
+  if (i < 0) return <span className="font-bold">{term}</span>;
+  return (
+    <span className="font-bold">
+      {term.slice(0, i)}
+      <span className="font-normal">{term.slice(i, i + nq.length)}</span>
+      {term.slice(i + nq.length)}
+    </span>
+  );
+}
+
+const FillIcon = () => (
+  <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+    <path d="M18 18L6 6M6 15V6h9" />
+  </svg>
+);
+
 function SearchBox() {
   const [q, setQ] = useState("");
   const [focused, setFocused] = useState(false);
+  const [active, setActive] = useState(-1);
+  const [recent, setRecent] = useState<string[]>([]);
+  const [dropTop, setDropTop] = useState(0);
   const router = useRouter();
+  const inputRef = useRef<HTMLInputElement>(null);
+  const formRef = useRef<HTMLFormElement>(null);
   const ref = useClickOutside<HTMLDivElement>(() => setFocused(false));
 
-  const results =
-    q.trim().length > 1
-      ? searchProducts(q).slice(0, 6)
+  const nq = normalize(q.trim());
+  const recentShown = recent.filter((r) => !nq || normalize(r).startsWith(nq)).slice(0, nq ? 2 : 5);
+  const suggestions = searchSuggestions(q, 8).filter((s) => !recentShown.some((r) => normalize(r) === normalize(s.term)));
+  const terms = [...recentShown, ...suggestions.map((s) => s.term)];
+  // Productos: primero los que tienen una palabra que empieza con lo escrito
+  const startsWord = (text: string) => normalize(text).split(/\s+/).some((w) => w.startsWith(nq));
+  const productHits =
+    nq.length > 1
+      ? searchProducts(q)
+          .map((p, i) => ({ p, i, rank: startsWord(`${p.name} ${p.brand}`) ? 0 : 1 }))
+          .sort((a, b) => a.rank - b.rank || a.i - b.i)
+          .slice(0, 3)
+          .map((x) => x.p)
       : [];
+  const open = focused && (terms.length > 0 || nq.length > 1);
 
-  const go = (id: string) => {
+  const onFocus = () => {
+    setRecent(readRecent());
+    setFocused(true);
+    setActive(-1);
+    const r = formRef.current?.getBoundingClientRect();
+    if (r) setDropTop(r.bottom + 8);
+  };
+
+  const search = (term: string) => {
+    const t = term.trim();
+    if (!t) return;
+    const next = [t, ...readRecent().filter((r) => normalize(r) !== normalize(t))].slice(0, 8);
+    writeRecent(next);
+    setRecent(next);
+    setQ(t);
+    setFocused(false);
+    inputRef.current?.blur();
+    router.push(`/buscar?q=${encodeURIComponent(t)}`);
+  };
+
+  const removeRecent = (term: string) => {
+    const next = readRecent().filter((r) => r !== term);
+    writeRecent(next);
+    setRecent(next);
+    inputRef.current?.focus();
+  };
+
+  const fill = (term: string) => {
+    setQ(term + " ");
+    setActive(-1);
+    inputRef.current?.focus();
+  };
+
+  const goProduct = (id: string) => {
     router.push(`/producto/${id}`);
     setFocused(false);
     setQ("");
   };
 
-  const searchAll = () => {
-    router.push(`/buscar?q=${encodeURIComponent(q.trim())}`);
-    setFocused(false);
+  const onKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (!open) return;
+    if (e.key === "ArrowDown") {
+      e.preventDefault();
+      setActive((a) => (a + 1) % terms.length);
+    } else if (e.key === "ArrowUp") {
+      e.preventDefault();
+      setActive((a) => (a <= 0 ? terms.length - 1 : a - 1));
+    } else if (e.key === "Escape") {
+      setFocused(false);
+      inputRef.current?.blur();
+    } else if (e.key === "Tab" && active >= 0) {
+      e.preventDefault();
+      fill(terms[active]);
+    }
   };
+
+  const fuzzy = suggestions.find((s) => s.fuzzy);
 
   return (
     <div ref={ref} className="relative w-full">
       <form
+        ref={formRef}
+        role="search"
         onSubmit={(e) => {
           e.preventDefault();
-          if (q.trim()) searchAll();
+          search(active >= 0 ? terms[active] : q);
         }}
       >
         <input
+          ref={inputRef}
           value={q}
-          onChange={(e) => setQ(e.target.value)}
-          onFocus={() => setFocused(true)}
-          placeholder="Buscar productos, marcas y más…"
-          className="h-12 w-full rounded-full bg-white pl-6 pr-16 text-base text-tinta outline-none ring-copihue/30 placeholder:text-bosque/70 focus:ring-4 lg:h-[52px]"
+          onChange={(e) => {
+            setQ(e.target.value);
+            setActive(-1);
+            setFocused(true);
+          }}
+          onFocus={onFocus}
+          onKeyDown={onKeyDown}
+          placeholder="Buscar en Yerko…"
+          role="combobox"
+          aria-expanded={open}
+          aria-controls="sugerencias-busqueda"
+          aria-autocomplete="list"
+          autoComplete="off"
+          enterKeyHint="search"
+          className="h-12 w-full rounded-full bg-white pl-6 pr-24 text-base text-tinta shadow-sm outline-none ring-1 ring-tinta/10 placeholder:text-tinta/50 focus:ring-4 focus:ring-copihue/30 lg:h-[52px]"
         />
+        {q && (
+          <button
+            type="button"
+            onClick={() => {
+              setQ("");
+              inputRef.current?.focus();
+            }}
+            aria-label="Borrar búsqueda"
+            className="absolute right-12 top-1/2 grid h-9 w-9 -translate-y-1/2 place-items-center rounded-full text-tinta/70 hover:bg-black/5 lg:right-14"
+          >
+            <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M6 6l12 12M18 6L6 18" /></svg>
+          </button>
+        )}
         <button
           type="submit"
           aria-label="Buscar"
-          className="absolute right-1.5 top-1/2 grid h-9 w-9 -translate-y-1/2 place-items-center rounded-full bg-bosque-dark text-white transition hover:bg-copihue lg:h-10 lg:w-10"
+          className="absolute right-1.5 top-1/2 grid h-9 w-9 -translate-y-1/2 place-items-center rounded-full bg-copihue text-white transition hover:bg-copihue-dark lg:h-10 lg:w-10"
         >
           <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2.2">
             <circle cx="11" cy="11" r="7" />
@@ -76,32 +206,87 @@ function SearchBox() {
           </svg>
         </button>
       </form>
-      {focused && q.trim().length > 1 && (
-        <div className="absolute inset-x-0 top-full z-50 mt-2 overflow-hidden rounded-2xl border border-linea bg-white text-tinta shadow-xl">
-          {results.length === 0 ? (
-            <p className="p-4 text-sm text-tinta/60">No encontramos “{q}”. Prueba con otra palabra.</p>
-          ) : (
-            results.map((p) => (
-              <button key={p.id} onClick={() => go(p.id)} className="flex w-full items-center gap-3 px-3 py-2 text-left hover:bg-musgo">
-                <ProductTile product={p} className="h-11 w-11 shrink-0 text-xl" sizes="44px" />
-                <span className="flex-1 text-sm">
-                  <span className="block font-medium">{p.name}</span>
-                  <span className="text-tinta/50">{p.brand} · {p.unit}</span>
-                </span>
-                <span className="text-sm font-semibold">{formatCLP(p.price)}</span>
-              </button>
-            ))
+
+      {open && (
+        <div
+          id="sugerencias-busqueda"
+          style={{ "--dd-top": `${dropTop}px` } as React.CSSProperties}
+          className="fixed inset-x-3 top-[var(--dd-top)] z-50 max-h-[75vh] overflow-y-auto rounded-2xl border border-linea bg-white text-tinta shadow-xl lg:absolute lg:inset-x-0 lg:top-full lg:mt-2"
+        >
+          {fuzzy && (
+            <p className="px-5 pt-4 text-sm text-tinta/60">
+              ¿Quisiste decir <button onClick={() => search(fuzzy.term)} className="font-bold text-copihue underline underline-offset-2">{fuzzy.term}</button>?
+            </p>
           )}
-          <button onClick={searchAll} className="w-full border-t border-linea px-4 py-3 text-left text-sm font-semibold text-bosque hover:bg-musgo">
-            Ver todos los resultados para “{q.trim()}” →
-          </button>
+
+          {terms.length > 0 && (
+            <ul role="listbox" className="py-1">
+              {terms.map((t, i) => {
+                const isRecent = i < recentShown.length;
+                return (
+                  <li
+                    key={`${isRecent ? "r" : "s"}-${t}`}
+                    role="option"
+                    aria-selected={active === i}
+                    className={`mx-2 flex items-center border-b border-linea last:border-b-0 ${active === i ? "rounded-lg bg-[#f1f1ef]" : ""}`}
+                    onMouseEnter={() => setActive(i)}
+                  >
+                    <button onClick={() => search(t)} className="flex min-w-0 flex-1 items-center gap-3 px-3 py-3 text-left text-[17px]">
+                      {isRecent && (
+                        <svg viewBox="0 0 24 24" className="h-5 w-5 shrink-0 text-tinta/70" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-label="Búsqueda reciente">
+                          <path d="M3.5 12a8.5 8.5 0 102.5-6M3.5 4v4h4" />
+                          <path d="M12 8v4.5l3 2" />
+                        </svg>
+                      )}
+                      <span className="truncate">{isRecent ? <span className="font-bold">{t}</span> : <Highlight term={t} q={q} />}</span>
+                    </button>
+                    {isRecent ? (
+                      <button onClick={() => removeRecent(t)} aria-label={`Quitar “${t}” del historial`} className="grid h-10 w-10 shrink-0 place-items-center rounded-full text-tinta/70 hover:bg-black/5">
+                        <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M6 6l12 12M18 6L6 18" /></svg>
+                      </button>
+                    ) : (
+                      <button onClick={() => fill(t)} aria-label={`Completar con “${t}”`} className="grid h-10 w-10 shrink-0 place-items-center rounded-full text-tinta/70 hover:bg-black/5">
+                        <FillIcon />
+                      </button>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+
+          {productHits.length > 0 && (
+            <div className="border-t border-linea pb-1 pt-3">
+              <p className="px-5 text-xs font-semibold uppercase tracking-widest text-tinta/50">Productos</p>
+              {productHits.map((p) => (
+                <button key={p.id} onClick={() => goProduct(p.id)} className="flex w-full items-center gap-3 px-5 py-2 text-left hover:bg-[#f1f1ef]">
+                  <ProductTile product={p} className="h-11 w-11 shrink-0 text-xl" sizes="44px" />
+                  <span className="min-w-0 flex-1 text-sm">
+                    <span className="block truncate font-medium">{p.name}</span>
+                    <span className="text-tinta/50">{p.brand} · {p.unit}</span>
+                  </span>
+                  <span className="text-sm font-semibold">{formatCLP(p.price)}</span>
+                </button>
+              ))}
+            </div>
+          )}
+
+          {nq.length > 1 && (
+            productHits.length === 0 && terms.length === 0 ? (
+              <p className="p-5 text-sm text-tinta/60">No encontramos “{q.trim()}”. Prueba con otra palabra.</p>
+            ) : (
+              <button onClick={() => search(q)} className="w-full border-t border-linea px-5 py-3.5 text-left text-sm font-semibold text-copihue hover:bg-[#f1f1ef]">
+                Ver todos los resultados para “{q.trim()}” →
+              </button>
+            )
+          )}
         </div>
       )}
     </div>
   );
 }
 
-function DeliveryPicker() {
+function DeliveryPicker({ bar = false }: { bar?: boolean }) {
   const { branch, setBranch, delivery, setDelivery } = useCart();
   const [open, setOpen] = useState(false);
   const ref = useClickOutside<HTMLDivElement>(() => setOpen(false));
@@ -110,14 +295,18 @@ function DeliveryPicker() {
     <div ref={ref} className="relative">
       <button
         onClick={() => setOpen(!open)}
-        className="flex h-14 w-full items-center gap-2.5 rounded-full bg-bosque-dark py-2 pl-2 pr-4 text-left transition hover:brightness-110 lg:w-auto"
+        className={
+          bar
+            ? "flex w-full items-center gap-3 py-2.5 text-left"
+            : "flex h-14 w-auto items-center gap-2.5 rounded-full bg-white/70 py-2 pl-2 pr-4 text-left text-tinta shadow-sm transition hover:bg-white"
+        }
       >
-        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-crema text-xl">
-          {delivery === "despacho" ? "🚚" : "🏪"}
+        <span className={`grid shrink-0 place-items-center rounded-full bg-white shadow-sm ring-2 ring-sol ${bar ? "h-9 w-9" : "h-10 w-10"}`}>
+          <DeliveryIcon type={delivery} className={bar ? "h-6 w-6" : "h-7 w-7"} />
         </span>
         <span className="flex-1 leading-tight">
-          <span className="block text-sm font-bold">¿Cómo quieres tus productos?</span>
-          <span className="block text-[13px] text-crema/80">
+          <span className="block text-sm font-bold">¿Cómo quieres tu pedido?</span>
+          <span className="block text-[13px] text-tinta/70">
             {delivery === "despacho" ? "Despacho" : "Retiro"} · {branch}
           </span>
         </span>
@@ -132,9 +321,9 @@ function DeliveryPicker() {
               <button
                 key={d}
                 onClick={() => setDelivery(d)}
-                className={`rounded-xl border-2 p-3 text-left text-sm transition ${delivery === d ? "border-bosque bg-musgo" : "border-linea hover:border-bosque/40"}`}
+                className={`rounded-xl border-2 p-3 text-left text-sm transition ${delivery === d ? "border-copihue bg-sol/15" : "border-linea hover:border-copihue/40"}`}
               >
-                <span className="text-xl">{d === "despacho" ? "🚚" : "🏪"}</span>
+                <DeliveryIcon type={d} className="h-9 w-10" />
                 <span className="mt-1 block font-semibold">{d === "despacho" ? "Despacho" : "Retiro en tienda"}</span>
               </button>
             ))}
@@ -160,7 +349,7 @@ function DeliveryPicker() {
   );
 }
 
-function CategoriesMenu() {
+function CategoriesMenu({ onMobile }: { onMobile: () => void }) {
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(categories[0].slug);
   const ref = useClickOutside<HTMLDivElement>(() => setOpen(false));
@@ -180,7 +369,7 @@ function CategoriesMenu() {
   return (
     <div ref={ref}>
       <button
-        onClick={() => setOpen(!open)}
+        onClick={() => (window.matchMedia("(min-width: 64rem)").matches ? setOpen(!open) : onMobile())}
         aria-expanded={open}
         className={`my-2 flex items-center gap-2.5 rounded-full px-4 py-2 font-bold transition ${open ? "bg-bosque text-white" : "text-bosque hover:bg-bosque/10"}`}
       >
@@ -289,46 +478,58 @@ function CategoriesMenu() {
 
 export function Header() {
   const { count, subtotal, setOpen, notify } = useCart();
+  const [menuOpen, setMenuOpen] = useState(false);
+  const openMenu = useCallback(() => setMenuOpen(true), []);
+  const closeMenu = useCallback(() => setMenuOpen(false), []);
 
   return (
-    <header className="sticky top-0 z-40 shadow-sm">
+    <header className="sticky top-0 z-[45] shadow-sm">
+      <MobileMenu open={menuOpen} onClose={closeMenu} />
       {/* Barra principal */}
-      <div className="bg-bosque text-crema">
-        <div className="mx-auto flex max-w-[1600px] flex-wrap items-center gap-x-5 gap-y-3 px-4 py-3 lg:flex-nowrap lg:px-8">
-          <Link href="/" className="shrink-0" aria-label="Supermercado Yerco, inicio">
-            <Logo />
+      <div className="bg-sol text-tinta">
+        <div className="shell flex items-center gap-3 py-2.5 sm:gap-5">
+          {/* Menú (solo móvil): abre las categorías */}
+          <button
+            onClick={() => setMenuOpen(true)}
+            aria-label="Abrir menú de categorías"
+            aria-expanded={menuOpen}
+            className="-ml-1 grid h-10 w-10 shrink-0 place-items-center rounded-full transition hover:bg-black/5 lg:hidden"
+          >
+            <svg viewBox="0 0 24 24" className="h-7 w-7" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
+              <path d="M4 6.5h16M4 12h16M4 17.5h16" />
+            </svg>
+          </button>
+
+          <Link href="/" className="shrink-0" aria-label="Yerko Mayorista, inicio">
+            <LogoBadge priority className="h-12 w-12 sm:h-[68px] sm:w-[68px]" />
           </Link>
 
           <div className="hidden shrink-0 lg:block">
             <DeliveryPicker />
           </div>
 
-          <div className="order-last w-full lg:order-none lg:mx-auto lg:max-w-[720px] lg:flex-1">
+          <div className="min-w-0 flex-1 lg:mx-auto lg:max-w-[720px]">
             <SearchBox />
           </div>
 
-          <div className="order-last w-full lg:hidden">
-            <DeliveryPicker />
-          </div>
-
-          <div className="ml-auto flex shrink-0 items-center gap-5 lg:ml-0">
+          <div className="flex shrink-0 items-center gap-5">
             <button onClick={() => notify("Tus compras frecuentes estarán disponibles al iniciar sesión")} className="hidden items-center gap-2 text-left 2xl:flex">
               <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.8">
                 <path d="M12 20s-7-4.5-7-10a4 4 0 017-2.6A4 4 0 0119 10c0 5.5-7 10-7 10z" strokeLinejoin="round" />
               </svg>
               <span className="leading-tight">
-                <span className="block text-sm text-crema/80">Vuelve a pedirlos</span>
+                <span className="block text-sm text-tinta/70">Vuelve a pedirlos</span>
                 <span className="block font-bold">Tus productos</span>
               </span>
             </button>
 
-            <button onClick={() => notify("El inicio de sesión no está activo en la maqueta")} className="flex items-center gap-2 text-left">
+            <button onClick={() => notify("El inicio de sesión no está activo en la maqueta")} className="hidden items-center gap-2 text-left sm:flex">
               <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.8">
                 <circle cx="12" cy="8" r="4" />
                 <path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" strokeLinecap="round" />
               </svg>
-              <span className="hidden leading-tight sm:block">
-                <span className="block text-sm text-crema/80">Ingresar</span>
+              <span className="hidden leading-tight md:block">
+                <span className="block text-sm text-tinta/70">Ingresar</span>
                 <span className="block font-bold">Cuenta</span>
               </span>
             </button>
@@ -340,20 +541,27 @@ export function Header() {
                   <circle cx="9.5" cy="19.5" r="1.4" />
                   <circle cx="17" cy="19.5" r="1.4" />
                 </svg>
-                <span key={count} className="animate-pop absolute -right-3 -top-2.5 grid h-6 min-w-6 place-items-center rounded-full bg-copihue px-1 text-xs font-bold text-white ring-2 ring-bosque">
+                <span key={count} className="animate-pop absolute -right-3 -top-2.5 grid h-6 min-w-6 place-items-center rounded-full bg-copihue px-1 text-xs font-bold text-white ring-2 ring-sol">
                   {count}
                 </span>
               </span>
-              <span className="text-sm font-semibold tabular-nums">{formatCLP(subtotal)}</span>
+              <span className="text-xs font-semibold tabular-nums sm:text-sm">{formatCLP(subtotal)}</span>
             </button>
+          </div>
+        </div>
+
+        {/* Entrega (solo móvil): franja a todo el ancho */}
+        <div className="border-t border-tinta/10 lg:hidden">
+          <div className="shell">
+            <DeliveryPicker bar />
           </div>
         </div>
       </div>
 
       {/* Barra de categorías */}
-      <div className="relative border-b border-linea bg-musgo">
-        <div className="mx-auto flex max-w-[1600px] items-center gap-4 px-4 md:gap-6 lg:px-8">
-          <CategoriesMenu />
+      <div className="relative border-b border-linea bg-white">
+        <div className="shell flex items-center gap-4 md:gap-6">
+          <CategoriesMenu onMobile={openMenu} />
           <span className="hidden h-6 w-px bg-bosque/40 md:block" />
           <nav className="no-scrollbar flex min-w-0 flex-1 items-center gap-6 overflow-x-auto whitespace-nowrap text-[15px]">
             <Link href="/ofertas" className="font-semibold text-copihue hover:underline">Ofertas</Link>

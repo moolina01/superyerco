@@ -4,7 +4,8 @@ import Link from "next/link";
 import { useState } from "react";
 import { useCart } from "@/components/CartProvider";
 import { ProductTile } from "@/components/ProductCard";
-import { FREE_SHIPPING_FROM, SHIPPING_COST, branches, formatCLP } from "@/lib/data";
+import { StoreIcon, TruckIcon } from "@/components/DeliveryIcons";
+import { FREE_SHIPPING_FROM, SHIPPING_COST, branches, formatCLP, linePrice } from "@/lib/data";
 
 type Mode = "despacho" | "retiro";
 const slots = ["10:00 – 12:00", "12:00 – 14:00", "15:00 – 17:00", "18:00 – 20:00"];
@@ -20,7 +21,7 @@ export default function CheckoutPage() {
   const { lines, subtotal, savings, branch, setBranch, clear, delivery } = useCart();
   const [step, setStep] = useState(1);
   const [mode, setMode] = useState<Mode>(delivery);
-  const [address, setAddress] = useState({ name: "", street: "", city: "Puerto Montt", phone: "" });
+  const [address, setAddress] = useState({ name: "", street: "", city: "Concepción", phone: "" });
   const [day, setDay] = useState(days[0]);
   const [slot, setSlot] = useState(slots[1]);
   const [pay, setPay] = useState("debito");
@@ -37,7 +38,7 @@ export default function CheckoutPage() {
         <h1 className="mt-6 font-display text-4xl font-bold text-bosque">¡Pedido confirmado!</h1>
         <p className="mt-2 text-tinta/70">Pedido <b>#{order.id}</b> por <b>{formatCLP(order.total)}</b></p>
         <div className="mt-6 rounded-3xl border border-linea bg-white p-6 text-left text-sm">
-          <p>{mode === "despacho" ? `🚚 Despacho a ${address.street}, ${address.city}` : `🏪 Retiro en sucursal ${branch}`}</p>
+          <p>{mode === "despacho" ? `Despacho a ${address.street}, ${address.city}` : `Retiro en sucursal ${branch}`}</p>
           <p className="mt-1">🕑 {day}, {slot}</p>
           <p className="mt-1">{payments.find((p) => p.id === pay)?.e} {payments.find((p) => p.id === pay)?.label}</p>
         </div>
@@ -83,12 +84,12 @@ export default function CheckoutPage() {
               <h2 className="text-xl font-semibold">¿Cómo quieres recibir tu pedido?</h2>
               <div className="mt-4 grid gap-3 sm:grid-cols-2">
                 <button className={card(mode === "despacho")} onClick={() => setMode("despacho")}>
-                  <span className="text-2xl">🚚</span>
+                  <TruckIcon className="h-10 w-12" />
                   <p className="mt-1 font-semibold">Despacho a domicilio</p>
                   <p className="text-sm text-tinta/60">{subtotal >= FREE_SHIPPING_FROM ? "Gratis" : formatCLP(SHIPPING_COST)}</p>
                 </button>
                 <button className={card(mode === "retiro")} onClick={() => setMode("retiro")}>
-                  <span className="text-2xl">🏪</span>
+                  <StoreIcon className="h-10 w-12" />
                   <p className="mt-1 font-semibold">Retiro en tienda</p>
                   <p className="text-sm text-tinta/60">Gratis · listo en 2 horas</p>
                 </button>
@@ -186,7 +187,7 @@ export default function CheckoutPage() {
               <li key={p.id} className="flex items-center gap-3 text-sm">
                 <ProductTile product={p} className="h-10 w-10 shrink-0 text-xl" />
                 <span className="flex-1">{qty} × {p.name}</span>
-                <span className="font-medium">{formatCLP(p.price * qty)}</span>
+                <span className="font-medium">{formatCLP(linePrice(p, qty) * qty)}</span>
               </li>
             ))}
           </ul>

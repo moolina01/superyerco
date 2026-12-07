@@ -18,24 +18,24 @@ export default function Home() {
   const local = products.filter((p) => p.local);
 
   return (
-    <div className="mx-auto max-w-7xl px-4">
+    <div className="shell">
       <HeroBanners />
       <ClubBanner />
 
       {/* Categorías */}
-      <section className="mt-12">
-        <h2 className="text-3xl font-bold text-tinta">Categorías</h2>
-        <div className="mt-5 grid grid-cols-3 gap-3 sm:grid-cols-4 lg:grid-cols-7">
+      <section className="mt-8 lg:mt-12">
+        <h2 className="text-2xl font-bold text-tinta lg:text-3xl">Categorías</h2>
+        <div className="no-scrollbar -mx-4 mt-4 flex snap-x gap-2.5 overflow-x-auto scroll-px-4 px-4 pb-1 lg:mx-0 lg:mt-5 lg:grid lg:grid-cols-7 lg:gap-3 lg:overflow-visible lg:px-0">
           {[{ slug: "ofertas", name: "Ofertas", href: "/ofertas" }, ...categories.map((c) => ({ ...c, href: `/categoria/${c.slug}` }))].map((c) => (
             <Link
               key={c.slug}
               href={c.href}
-              className="group flex flex-col items-center gap-3 rounded-2xl border border-linea bg-white px-3 py-6 text-center transition hover:border-bosque hover:shadow-md"
+              className="group flex w-[88px] shrink-0 snap-start flex-col items-center gap-2 rounded-2xl border border-linea bg-white px-1.5 py-3 text-center transition hover:border-bosque hover:shadow-md lg:w-auto lg:gap-3 lg:px-3 lg:py-6"
             >
-              <span className="grid h-16 w-16 place-items-center rounded-full bg-musgo text-tinta transition group-hover:bg-bosque group-hover:text-white">
-                <CategoryIcon slug={c.slug} className="h-9 w-9" />
+              <span className="grid h-11 w-11 place-items-center rounded-full bg-musgo text-tinta transition group-hover:bg-bosque group-hover:text-white lg:h-16 lg:w-16">
+                <CategoryIcon slug={c.slug} className="h-6 w-6 lg:h-9 lg:w-9" />
               </span>
-              <span className="text-sm font-medium leading-tight text-tinta/85">{c.name}</span>
+              <span className="text-xs font-medium leading-tight text-tinta/85 lg:text-sm">{c.name}</span>
             </Link>
           ))}
         </div>
@@ -48,7 +48,7 @@ export default function Home() {
 
       <ServiceBanners />
 
-      <ProductCarousel title="Hecho en el sur" items={local} />
+      <ProductCarousel title="Hecho en Chile" items={local} />
       <LongBanner />
     </div>
   );

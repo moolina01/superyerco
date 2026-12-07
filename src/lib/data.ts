@@ -1,3 +1,18 @@
+import off from "./openfoodfacts.json";
+
+/** Datos nutricionales reales de Open Food Facts (por código de barras). */
+export type OffInfo = {
+  ns?: "a" | "b" | "c" | "d" | "e";
+  nova?: number;
+  lv?: Partial<Record<"fat" | "satFat" | "sugars" | "salt", "low" | "moderate" | "high">>;
+  tags?: string[];
+  al?: string[];
+};
+
+export function offInfo(p: Product): OffInfo {
+  return (p.barcode && (off as Record<string, OffInfo>)[p.barcode]) || {};
+}
+
 export type Category = {
   slug: string;
   name: string;
@@ -43,7 +58,7 @@ function slugify(s: string) {
 
 export const products: Product[] = [
   // Pescados y fiambres
-  p({ barcode: "7809611719171", name: "Filete de salmón atlántico", brand: "Aqua", category: "carnes-pescados", price: 13990, oldPrice: 15990, unit: "1 kg aprox.", emoji: "🍣", local: true, description: "Filete de salmón atlántico congelado, sin espinas. Cultivado en el sur de Chile." }),
+  p({ barcode: "7809611719171", name: "Filete de salmón atlántico", brand: "Aqua", category: "carnes-pescados", price: 13990, oldPrice: 15990, unit: "1 kg aprox.", emoji: "🍣", local: true, description: "Filete de salmón atlántico congelado, sin espinas. Cultivado en Chile." }),
   p({ barcode: "7809611719188", name: "Porciones de salmón atlántico", brand: "Aqua", category: "carnes-pescados", price: 8990, unit: "500 g", emoji: "🍣", local: true, description: "Porciones individuales de salmón listas para el sartén o el horno." }),
   p({ barcode: "7801268002248", name: "Salmón en trozos al agua", brand: "Angelmó", category: "carnes-pescados", price: 2990, unit: "190 g", emoji: "🥫", description: "Trozos de salmón en conserva, ideales para ensaladas y sándwiches." }),
   p({ barcode: "7801907012492", name: "Jamón planchado", brand: "San Jorge", category: "carnes-pescados", price: 1990, unit: "200 g", emoji: "🥓", description: "Jamón planchado laminado, para el pan de once." }),
@@ -51,9 +66,9 @@ export const products: Product[] = [
   p({ barcode: "7801930000039", name: "Salchichas de pavo", brand: "PF", category: "carnes-pescados", price: 1990, unit: "10 un", emoji: "🌭", description: "Salchichas de pavo, perfectas para completos." }),
 
   // Lácteos y quesos
-  p({ barcode: "7801930018829", name: "Queso mantecoso laminado", brand: "Frutillar", category: "lacteos", price: 4290, oldPrice: 4990, unit: "250 g", emoji: "🧀", local: true, description: "Queso mantecoso suave del sur, laminado y listo para servir." }),
-  p({ barcode: "7808743606458", name: "Queso mantecoso laminado con merkén", brand: "Arquenco", category: "lacteos", price: 3690, unit: "250 g", emoji: "🧀", local: true, description: "Queso mantecoso con merkén, el ají ahumado tradicional del sur." }),
-  p({ barcode: "7802920116013", name: "Queso parmesano rallado", brand: "Colun", category: "lacteos", price: 1690, unit: "40 g", emoji: "🧀", local: true, description: "Parmesano rallado de Colun, cooperativa lechera de La Unión." }),
+  p({ barcode: "7801930018829", name: "Queso mantecoso laminado", brand: "Frutillar", category: "lacteos", price: 4290, oldPrice: 4990, unit: "250 g", emoji: "🧀", local: true, description: "Queso mantecoso suave, laminado y listo para servir." }),
+  p({ barcode: "7808743606458", name: "Queso mantecoso laminado con merkén", brand: "Arquenco", category: "lacteos", price: 3690, unit: "250 g", emoji: "🧀", local: true, description: "Queso mantecoso con merkén, el ají ahumado tradicional chileno." }),
+  p({ barcode: "7802920116013", name: "Queso parmesano rallado", brand: "Colun", category: "lacteos", price: 1690, unit: "40 g", emoji: "🧀", local: true, description: "Parmesano rallado Colun, ideal para pastas y gratinados." }),
   p({ barcode: "7802920009070", name: "Yoghurt batido natural", brand: "Colun", category: "lacteos", price: 490, unit: "120 g", emoji: "🥛", local: true, description: "Yoghurt natural sin azúcar añadida, 0% materia grasa." }),
   p({ barcode: "7802900001308", name: "Leche natural entera", brand: "Soprole", category: "lacteos", price: 1190, unit: "1 L", emoji: "🥛", description: "Leche entera larga vida." }),
   p({ barcode: "7802900121013", name: "Mantequilla con sal", brand: "Soprole", category: "lacteos", price: 3290, oldPrice: 3690, unit: "250 g", emoji: "🧈", description: "Mantequilla con sal, cremosa y fácil de untar." }),
@@ -68,14 +83,14 @@ export const products: Product[] = [
   p({ barcode: "7802810012029", name: "Aceite vegetal", brand: "Belmont", category: "despensa", price: 3290, unit: "1 L", emoji: "🫒", description: "Aceite vegetal para todo uso." }),
   p({ barcode: "7801420000044", name: "Arroz para sushi", brand: "Tucapel", category: "despensa", price: 2490, unit: "400 g", emoji: "🍚", description: "Arroz de grano corto, ideal para sushi." }),
   p({ barcode: "7613033907289", name: "Café instantáneo Tradición", brand: "Nescafé", category: "despensa", price: 6990, oldPrice: 7990, unit: "150 g", emoji: "☕", description: "Café instantáneo tradicional en tarro." }),
-  p({ barcode: "7801875002150", name: "Té negro con arándanos y maqui", brand: "Supremo", category: "despensa", price: 2290, unit: "20 bolsitas", emoji: "🍵", local: true, description: "Té negro con arándanos y maqui, el superfruto nativo del sur." }),
+  p({ barcode: "7801875002150", name: "Té negro con arándanos y maqui", brand: "Supremo", category: "despensa", price: 2290, unit: "20 bolsitas", emoji: "🍵", local: true, description: "Té negro con arándanos y maqui, el superfruto nativo de Chile." }),
   p({ barcode: "7801875047113", name: "Té Ceylán premium", brand: "Supremo", category: "despensa", price: 1990, unit: "20 bolsitas", emoji: "🍵", description: "Té negro Ceylán en bolsitas." }),
   p({ barcode: "7802950009408", name: "Manjar tradicional", brand: "Nestlé", category: "despensa", price: 1490, unit: "200 g", emoji: "🍯", description: "Manjar tradicional, para pan, postres y kuchen." }),
   p({ barcode: "7613030049883", name: "Leche condensada", brand: "Nestlé", category: "despensa", price: 2290, unit: "397 g", emoji: "🥫", description: "Leche condensada azucarada en tarro." }),
   p({ barcode: "7802810034052", name: "Dulce de membrillo", brand: "Watt's", category: "despensa", price: 2190, unit: "250 g", emoji: "🍐", description: "Dulce de membrillo, ideal con queso." }),
 
   // Bebidas
-  p({ barcode: "7802107000869", name: "Cerveza Torobayo", brand: "Kunstmann", category: "bebidas", price: 2290, oldPrice: 2690, unit: "500 ml", emoji: "🍺", local: true, description: "Cerveza ale ámbar elaborada en Valdivia. Venta solo a mayores de 18 años." }),
+  p({ barcode: "7802107000869", name: "Cerveza Torobayo", brand: "Kunstmann", category: "bebidas", price: 2290, oldPrice: 2690, unit: "500 ml", emoji: "🍺", local: true, description: "Cerveza ale ámbar de sabor intenso. Venta solo a mayores de 18 años." }),
   p({ barcode: "7802100020130", name: "Cerveza lager", brand: "Escudo", category: "bebidas", price: 990, unit: "350 ml", emoji: "🍺", description: "Cerveza lager en lata. Venta solo a mayores de 18 años." }),
   p({ barcode: "7802810006677", name: "Néctar de damasco", brand: "Watt's", category: "bebidas", price: 490, unit: "200 ml", emoji: "🧃", description: "Néctar de damasco en caja individual." }),
 
@@ -87,7 +102,7 @@ export const products: Product[] = [
   p({ barcode: "7613030612339", name: "Chocolate Super 8", brand: "Nestlé", category: "galletas-snacks", price: 390, unit: "29 g", emoji: "🍫", description: "Barra de galleta bañada en chocolate." }),
 ];
 
-export const branches = ["Puerto Montt", "Puerto Varas", "Osorno", "Valdivia", "Castro", "Coyhaique"];
+export const branches = ["Concepción", "Talcahuano", "San Pedro de la Paz", "Chiguayante", "Hualpén", "Coronel"];
 
 export function getCategory(slug: string) {
   return categories.find((c) => c.slug === slug);
@@ -103,6 +118,19 @@ export function discountPct(p: Product) {
 
 export function formatCLP(n: number) {
   return new Intl.NumberFormat("es-CL", { style: "currency", currency: "CLP", maximumFractionDigits: 0 }).format(n);
+}
+
+/** Precio mayorista: llevando N o más unidades, cada una sale más barata (~10%). */
+export function wholesale(p: Product) {
+  const qty = p.price < 1500 ? 12 : 6;
+  const price = Math.floor((p.price * 0.9) / 10) * 10;
+  return { qty, price };
+}
+
+/** Precio unitario efectivo según la cantidad en el carro. */
+export function linePrice(p: Product, qty: number) {
+  const w = wholesale(p);
+  return qty >= w.qty ? w.price : p.price;
 }
 
 export const FREE_SHIPPING_FROM = 35000;
@@ -154,7 +182,7 @@ export const subcategories: Record<string, { title: string; links: string[] }[]>
     { title: "Dulces y conservas", links: ["Manjar", "Mermeladas", "Leche condensada", "Conservas de mar"] },
   ],
   bebidas: [
-    { title: "Cervezas", links: ["Lager", "Ale", "Artesanales del sur", "Sin alcohol"] },
+    { title: "Cervezas", links: ["Lager", "Ale", "Artesanales", "Sin alcohol"] },
     { title: "Jugos y néctares", links: ["Néctares", "Jugos naturales", "Jugos en polvo"] },
     { title: "Aguas", links: ["Con gas", "Sin gas", "Saborizadas"] },
     { title: "Bebidas", links: ["Gaseosas", "Energéticas", "Isotónicas"] },
@@ -166,6 +194,32 @@ export const subcategories: Record<string, { title: string; links: string[] }[]>
     { title: "Snacks salados", links: ["Papas fritas", "Maní", "Ramitas"] },
   ],
 };
+
+/** Subcategoría de cada producto (título de `subcategories`), según su nombre. */
+const subRules: [RegExp, string][] = [
+  [/salm[oó]n/i, "Pescados"],
+  [/jam[oó]n/i, "Fiambres"],
+  [/salchicha/i, "Cecinas"],
+  [/queso/i, "Quesos"],
+  [/yoghurt/i, "Yoghurt"],
+  [/^leche natural/i, "Leches"],
+  [/mantequilla/i, "Mantequillas y cremas"],
+  [/brioche|completo/i, "Completos y hamburguesas"],
+  [/^pan /i, "Pan de molde"],
+  [/aceite/i, "Aceites y aderezos"],
+  [/arroz/i, "Arroz, pastas y legumbres"],
+  [/caf[eé]|^t[eé] /i, "Café y té"],
+  [/manjar|condensada|membrillo/i, "Dulces y conservas"],
+  [/cerveza/i, "Cervezas"],
+  [/n[eé]ctar/i, "Jugos y néctares"],
+  [/soda|criollitas/i, "Galletas saladas"],
+  [/galletas/i, "Galletas dulces"],
+  [/chocolate/i, "Chocolates"],
+];
+
+export function subcategoryOf(p: Product): string | undefined {
+  return subRules.find(([re]) => re.test(p.name))?.[1];
+}
 
 /** Compras de la semana (dato de muestra, estable por producto). */
 export function weeklyPurchases(p: Product) {
@@ -190,6 +244,14 @@ export function normalize(s: string) {
  * Primero en nombre y marca; si no hay coincidencias, amplía a categoría y descripción.
  */
 export function searchProducts(q: string): Product[] {
+  const exact = searchExact(q);
+  if (exact.length) return exact;
+  // Tolerancia a errores de tipeo: corrige cada palabra a la más parecida del catálogo
+  const fixed = correctQuery(q);
+  return fixed ? searchExact(fixed) : [];
+}
+
+function searchExact(q: string): Product[] {
   const words = normalize(q.trim()).split(/\s+/).filter(Boolean);
   if (!words.length) return [];
   const match = (text: string) => {
@@ -199,4 +261,98 @@ export function searchProducts(q: string): Product[] {
   const direct = products.filter((p) => match(`${p.name} ${p.brand}`));
   if (direct.length) return direct;
   return products.filter((p) => match(`${p.name} ${p.brand} ${getCategory(p.category)?.name ?? ""} ${p.description}`));
+}
+
+/* ---------- Autocompletado ---------- */
+
+/** Distancia de edición (Levenshtein) acotada, para tolerar errores de tipeo. */
+function editDistance(a: string, b: string) {
+  const dp = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) {
+    let prev = dp[0];
+    dp[0] = i;
+    for (let j = 1; j <= b.length; j++) {
+      const tmp = dp[j];
+      dp[j] = Math.min(dp[j] + 1, dp[j - 1] + 1, prev + (a[i - 1] === b[j - 1] ? 0 : 1));
+      prev = tmp;
+    }
+  }
+  return dp[b.length];
+}
+
+const lower = (s: string) => s.toLocaleLowerCase("es-CL").trim();
+
+let vocab: { term: string; norm: string; hits: number }[] | null = null;
+
+/** Términos sugeribles: nombres, marcas, tipos de producto y categorías que existen en el catálogo. */
+function getVocab() {
+  if (vocab) return vocab;
+  const raw = new Set<string>();
+  for (const p of products) {
+    const words = lower(p.name).split(/\s+/);
+    raw.add(words[0]);
+    if (words.length > 1 && words[1].length > 2) raw.add(`${words[0]} ${words[1]}`);
+    raw.add(lower(p.name));
+    raw.add(lower(p.brand));
+    raw.add(`${words[0]} ${lower(p.brand)}`);
+  }
+  categories.forEach((c) => raw.add(lower(c.name)));
+  Object.values(subcategories).flat().forEach((g) => {
+    raw.add(lower(g.title));
+    g.links.forEach((l) => raw.add(lower(l)));
+  });
+  const seen = new Set<string>();
+  vocab = [];
+  for (const term of raw) {
+    const norm = normalize(term);
+    if (norm.length < 2 || seen.has(norm)) continue;
+    const hits = searchExact(term).length;
+    if (!hits) continue; // solo sugerimos lo que trae resultados
+    seen.add(norm);
+    vocab.push({ term, norm, hits });
+  }
+  return vocab;
+}
+
+/** Corrige una búsqueda con errores ("qeso mantecozo" → "queso mantecoso"). Devuelve null si no hay corrección. */
+export function correctQuery(q: string): string | null {
+  const words = getVocab().flatMap((v) => v.norm.split(" "));
+  const dict = [...new Set(words)].filter((w) => w.length > 2);
+  let changed = false;
+  const out = normalize(q.trim())
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((w) => {
+      if (w.length < 3 || dict.includes(w)) return w;
+      const max = w.length <= 5 ? 1 : 2;
+      let best: string | null = null;
+      let bestD = max + 1;
+      for (const d of dict) {
+        if (Math.abs(d.length - w.length) > max) continue;
+        const dist = editDistance(w, d);
+        if (dist < bestD) [best, bestD] = [d, dist];
+      }
+      if (best) changed = true;
+      return best ?? w;
+    });
+  return changed ? out.join(" ") : null;
+}
+
+/** Sugerencias de búsqueda: primero lo que empieza igual, luego por palabra, luego lo que lo contiene. */
+export function searchSuggestions(q: string, limit = 8): { term: string; fuzzy?: boolean }[] {
+  const nq = normalize(q.trim());
+  if (!nq) return [];
+  const ranked = getVocab()
+    .map((v) => {
+      const tier = v.norm.startsWith(nq) ? 0 : v.norm.split(" ").some((w) => w.startsWith(nq)) ? 1 : v.norm.includes(nq) ? 2 : -1;
+      return { ...v, tier };
+    })
+    .filter((v) => v.tier >= 0 && v.norm !== nq)
+    .sort((a, b) => a.tier - b.tier || b.hits - a.hits || a.term.length - b.term.length)
+    .slice(0, limit)
+    .map((v) => ({ term: v.term }));
+  if (ranked.length || nq.length < 3) return ranked;
+  // Sin coincidencias: probamos con la búsqueda corregida
+  const fixed = correctQuery(q);
+  return fixed ? [{ term: fixed, fuzzy: true }, ...searchSuggestions(fixed, limit - 1).filter((s) => s.term !== fixed)] : [];
 }

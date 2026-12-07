@@ -49,6 +49,8 @@ export function ProductCarousel({ title, subtitle, items: initial, ranked, note,
   const [paused, setPaused] = useState(false);
   const [visible, setVisible] = useState(true);
   const [reduced, setReduced] = useState(false);
+  // En pantallas grandes avanza solo; en móvil/tablet es una fila que se desliza con el dedo
+  const [desktop, setDesktop] = useState(false);
   const busy = useRef(false);
   const sectionRef = useRef<HTMLElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
@@ -56,7 +58,7 @@ export function ProductCarousel({ title, subtitle, items: initial, ranked, note,
   const firstRun = useRef(true);
 
   const ranks = useMemo(() => new Map(initial.map((p, i) => [p.id, i + 1])), [initial]);
-  const canRotate = items.length >= MIN_TO_AUTOPLAY;
+  const canRotate = desktop && items.length >= MIN_TO_AUTOPLAY;
 
   const step = useCallback(
     (dir: 1 | -1) => {
@@ -103,6 +105,15 @@ export function ProductCarousel({ title, subtitle, items: initial, ranked, note,
     return () => mq.removeEventListener("change", update);
   }, []);
 
+  // Escritorio (lg) vs. móvil
+  useEffect(() => {
+    const mq = window.matchMedia("(min-width: 64rem)");
+    const update = () => setDesktop(mq.matches);
+    update();
+    mq.addEventListener("change", update);
+    return () => mq.removeEventListener("change", update);
+  }, []);
+
   // Solo se mueve cuando está en pantalla
   useEffect(() => {
     const el = sectionRef.current;
@@ -127,7 +138,7 @@ export function ProductCarousel({ title, subtitle, items: initial, ranked, note,
   return (
     <section
       ref={sectionRef}
-      className="mt-10 rounded-3xl bg-white px-4 py-8 sm:px-8"
+      className="mt-8 rounded-3xl bg-white px-4 py-6 sm:px-8 lg:mt-10 lg:py-8"
       onFocus={(e) => {
         // Pausa solo con navegación por teclado (no al hacer clic en "Agregar" o en filtros)
         if ((e.target as HTMLElement).matches(":focus-visible")) setPaused(true);
@@ -135,11 +146,11 @@ export function ProductCarousel({ title, subtitle, items: initial, ranked, note,
       onBlur={() => setPaused(false)}
       aria-roledescription="carrusel"
     >
-      <h2 className="text-3xl font-bold text-tinta">{title}</h2>
+      <h2 className="text-2xl font-bold text-tinta lg:text-3xl">{title}</h2>
       {subtitle && <p className="mt-1 text-tinta/60">{subtitle}</p>}
       {toolbar && <div className="mt-5">{toolbar}</div>}
 
-      <div className="relative mt-6">
+      <div className="relative mt-4 lg:mt-6">
         {canRotate && (
           <button
             onClick={() => step(-1)}
@@ -151,12 +162,18 @@ export function ProductCarousel({ title, subtitle, items: initial, ranked, note,
         )}
 
         <div
-          className="overflow-hidden"
+          className={
+            desktop
+              ? "overflow-hidden"
+              : "no-scrollbar -mx-4 snap-x snap-mandatory scroll-px-4 overflow-x-auto px-4 sm:-mx-8 sm:scroll-px-8 sm:px-8"
+          }
           onTouchStart={(e) => {
+            if (!desktop) return;
             touchX.current = e.touches[0].clientX;
             setPaused(true);
           }}
           onTouchEnd={(e) => {
+            if (!desktop) return;
             if (touchX.current !== null && canRotate) {
               const dx = e.changedTouches[0].clientX - touchX.current;
               if (Math.abs(dx) > 40) step(dx < 0 ? 1 : -1);
@@ -167,16 +184,17 @@ export function ProductCarousel({ title, subtitle, items: initial, ranked, note,
         >
           <div
             ref={trackRef}
-            className="flex gap-7"
-            style={{
-              transform: `translateX(${offset}px)`,
-              transition: animate ? `transform ${DURATION}ms ${EASE}` : "none",
-            }}
+            className="flex gap-3 sm:gap-5 lg:gap-7"
+            style={
+              desktop
+                ? { transform: `translateX(${offset}px)`, transition: animate ? `transform ${DURATION}ms ${EASE}` : "none" }
+                : undefined
+            }
           >
             {items.map((p) => (
               <div
                 key={p.id}
-                className="w-[calc(50%-14px)] shrink-0 sm:w-[calc(33.333%-19px)] lg:w-[calc(20%-22px)] xl:w-[calc(16.666%-24px)]"
+                className="w-[38%] shrink-0 snap-start sm:w-[27%] lg:w-[calc(20%-22px)] xl:w-[calc(16.666%-24px)]"
                 style={{
                   opacity: leaving === p.id ? 0 : 1,
                   transition: `opacity ${DURATION}ms ${EASE}`,

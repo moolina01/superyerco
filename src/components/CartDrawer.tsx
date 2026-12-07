@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { FREE_SHIPPING_FROM, formatCLP } from "@/lib/data";
+import { FREE_SHIPPING_FROM, formatCLP, linePrice, wholesale } from "@/lib/data";
 import { useCart } from "./CartProvider";
 import { ProductTile } from "./ProductCard";
 
@@ -34,7 +34,7 @@ export function CartDrawer() {
           <div className="flex flex-1 flex-col items-center justify-center gap-3 p-8 text-center">
             <span className="text-6xl">🧺</span>
             <p className="font-medium">Tu carro está vacío</p>
-            <p className="text-sm text-tinta/60">Agrega productos frescos del sur y aparecerán aquí.</p>
+            <p className="text-sm text-tinta/60">Agrega productos y aprovecha el precio mayorista.</p>
             <button onClick={() => setOpen(false)} className="mt-2 rounded-full bg-bosque px-5 py-2.5 text-sm font-semibold text-crema">Seguir comprando</button>
           </div>
         ) : (
@@ -57,14 +57,21 @@ export function CartDrawer() {
                   <ProductTile product={p} className="h-16 w-16 shrink-0 text-3xl" />
                   <div className="flex-1">
                     <p className="font-medium leading-tight">{p.name}</p>
-                    <p className="text-xs text-tinta/50">{p.unit} · {formatCLP(p.price)} c/u</p>
+                    <p className="text-xs text-tinta/50">{p.unit} · {formatCLP(linePrice(p, qty))} c/u</p>
+                    {qty >= wholesale(p).qty ? (
+                      <p className="mt-1 w-fit rounded bg-sol px-1.5 py-0.5 text-[11px] font-bold text-tinta">✓ Precio mayorista aplicado</p>
+                    ) : (
+                      <p className="mt-1 text-[11px] font-semibold text-copihue-dark">
+                        Lleva {wholesale(p).qty - qty} más y paga {formatCLP(wholesale(p).price)} c/u
+                      </p>
+                    )}
                     <div className="mt-2 flex items-center justify-between">
                       <div className="flex items-center rounded-full border border-linea bg-white">
                         <button onClick={() => setQty(p.id, qty - 1)} className="h-8 w-8 font-bold" aria-label="Quitar uno">−</button>
                         <span className="w-6 text-center text-sm tabular-nums">{qty}</span>
                         <button onClick={() => setQty(p.id, qty + 1)} className="h-8 w-8 font-bold" aria-label="Agregar uno">+</button>
                       </div>
-                      <span className="font-semibold">{formatCLP(p.price * qty)}</span>
+                      <span className="font-semibold">{formatCLP(linePrice(p, qty) * qty)}</span>
                     </div>
                   </div>
                 </li>

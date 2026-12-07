@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { discountPct, formatCLP, unitPrice, type Product } from "@/lib/data";
+import { discountPct, formatCLP, unitPrice, wholesale, type Product } from "@/lib/data";
 import { AddToCart } from "../AddToCart";
 import { useCart } from "../CartProvider";
 
@@ -29,7 +29,7 @@ export function BuyBox({ product, suggestion }: { product: Product; suggestion?:
               -{off}% · antes {formatCLP(product.oldPrice!)}
             </span>
           )}
-          {product.local && <span className="rounded-md bg-[#d7eef5] px-2.5 py-1 text-sm font-semibold text-tinta">Hecho en el sur</span>}
+          {product.local && <span className="rounded-md bg-[#d7eef5] px-2.5 py-1 text-sm font-semibold text-tinta">Hecho en Chile</span>}
         </div>
       )}
 
@@ -41,6 +41,14 @@ export function BuyBox({ product, suggestion }: { product: Product; suggestion?:
       </h1>
       <p className="mt-4 text-5xl font-bold tracking-tight text-tinta">{formatCLP(product.price)}</p>
       {perUnit && <p className="mt-3 text-lg text-tinta/80">{perUnit.replace(" x ", "/").replace("/kg", "/Kilo").replace("/lt", "/Litro").replace("/un", "/Unidad")}</p>}
+
+      <div className="mt-5 flex w-fit items-center gap-4 rounded-xl border-2 border-dashed border-copihue/60 bg-sol/25 px-4 py-3">
+        <span className="rounded-lg bg-tinta px-2.5 py-1.5 font-display text-lg font-extrabold leading-none text-sol">x{wholesale(product).qty}</span>
+        <span className="leading-tight">
+          <span className="block text-sm font-semibold text-tinta/70">Precio mayorista llevando {wholesale(product).qty} o más</span>
+          <span className="block text-2xl font-extrabold text-tinta">{formatCLP(wholesale(product).price)} <span className="text-base font-semibold text-tinta/60">c/u</span></span>
+        </span>
+      </div>
 
       <div className="mt-6 max-w-xs">
         <AddToCart id={product.id} size="lg" label="Agregar al carro" shape="rounded-full" />
@@ -62,16 +70,16 @@ export function BuyBox({ product, suggestion }: { product: Product; suggestion?:
           Despacho el mismo día en {branch}
         </Row>
         <Row icon={<><path d="M12 3l-5 7h3l-4 6h4l-3 4h10l-3-4h4l-4-6h3z" /></>}>
-          Vendido y enviado por Supermercado Yerco
+          Vendido y enviado por Yerko Mayorista · boleta o factura
         </Row>
       </ul>
 
       {/* Banner de beneficio */}
       <a href="#" className="mt-8 flex items-center gap-4 rounded-xl bg-copihue p-4 text-white shadow-md transition hover:brightness-110">
-        <span className="grid h-14 w-24 shrink-0 place-items-center rounded-lg border-2 border-white/80 bg-[#7a0f1f] text-center font-display text-sm font-bold leading-tight">
-          Club<br />Yerco
+        <span className="grid h-14 w-24 shrink-0 place-items-center rounded-lg border-2 border-white/80 bg-bosque-dark text-center font-display text-sm font-bold leading-tight">
+          Club<br />Yerko
         </span>
-        <span className="flex-1 text-lg leading-snug">5% de vuelta en tus compras con Club Yerco</span>
+        <span className="flex-1 text-lg leading-snug">5% de vuelta en tus compras con Club Yerko</span>
         <span className="text-sm font-semibold underline underline-offset-2">Inscríbete aquí</span>
       </a>
 

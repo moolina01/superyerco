@@ -51,7 +51,7 @@ export function ProductInfo({ product }: { product: Product }) {
     ["Marca", product.brand],
     ["Formato", product.unit],
     ["Categoría", category?.name ?? ""],
-    ["Origen", product.local ? "Producto del sur de Chile" : "Chile"],
+    ["Origen", "Chile"],
     ...(product.barcode ? ([["Código de barras", product.barcode]] as [string, string][]) : []),
   ];
 

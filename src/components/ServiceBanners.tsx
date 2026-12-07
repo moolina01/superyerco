@@ -5,20 +5,20 @@ const stroke = { fill: "none", stroke: "currentColor", strokeWidth: 2, strokeLin
 
 const banners = [
   {
-    tag: "Puerto Montt · Osorno · Valdivia",
-    title: "Despacho el mismo día",
-    text: "Comprando antes de las 14:00.",
-    cta: "Comprar ahora",
+    tag: "Almacenes · Restoranes · Empresas",
+    title: "Compra para tu negocio",
+    text: "Precios por volumen, factura y despacho a tu local.",
+    cta: "Cotizar por mayor",
     href: "/ofertas",
-    bg: "bg-bosque text-crema",
-    accent: "text-[#8fd19e]",
+    bg: "bg-bosque-dark text-crema",
+    accent: "text-sol",
     btn: "bg-crema text-bosque",
     art: (
       <svg viewBox="0 0 120 80" className={svg} {...stroke}>
         <path d="M6 18h66v40H6zM72 30h22l18 18v10H72z" />
         <path d="M80 34h12l10 10H80z" />
-        <circle cx="26" cy="62" r="8" fill="#1f4d3a" />
-        <circle cx="92" cy="62" r="8" fill="#1f4d3a" />
+        <circle cx="26" cy="62" r="8" fill="#0f7a2e" />
+        <circle cx="92" cy="62" r="8" fill="#0f7a2e" />
         <circle cx="40" cy="38" r="11" />
         <path d="M40 32v6l4 3" />
       </svg>
@@ -30,7 +30,7 @@ const banners = [
     text: "Tu pedido listo en 2 horas en la sucursal que elijas.",
     cta: "Elegir sucursal",
     href: "/checkout",
-    bg: "bg-[#f6e58d] text-tinta",
+    bg: "bg-sol text-tinta",
     accent: "text-bosque",
     btn: "bg-bosque text-crema",
     art: (
@@ -44,20 +44,19 @@ const banners = [
     ),
   },
   {
-    tag: "De Los Ríos a Aysén",
-    title: "+120 productores locales",
-    text: "Trabajamos con pequeños productores del sur.",
-    cta: "Ver Hecho en el sur",
-    href: "/categoria/lacteos",
+    tag: "Concepción · Talcahuano · San Pedro",
+    title: "Despacho el mismo día",
+    text: "Comprando antes de las 14:00.",
+    cta: "Comprar ahora",
+    href: "/ofertas",
     bg: "bg-copihue text-white",
-    accent: "text-[#ffd6d6]",
+    accent: "text-sol",
     btn: "bg-white text-copihue",
     art: (
       <svg viewBox="0 0 120 80" className={svg} {...stroke}>
-        <path d="M30 76V58M30 58H16l14-24 14 24zM30 40H20l10-22 10 22z" />
-        <path d="M90 76V60M90 60H78l12-20 12 20zM90 46h-8l8-18 8 18z" />
-        <path d="M4 76h112" />
-        <circle cx="60" cy="16" r="7" />
+        <circle cx="60" cy="42" r="30" />
+        <path d="M60 22v20l13 9" />
+        <path d="M60 6v4M60 74v4M24 42h4M92 42h4" />
       </svg>
     ),
   },
@@ -65,24 +64,39 @@ const banners = [
 
 export function ServiceBanners() {
   return (
-    <section className="mt-10 grid gap-4 md:grid-cols-3">
-      {banners.map((b) => (
-        <Link
-          key={b.title}
-          href={b.href}
-          className={`group relative flex min-h-72 flex-col overflow-hidden rounded-3xl p-7 transition hover:-translate-y-1 hover:shadow-xl ${b.bg}`}
-        >
-          <p className={`text-xs font-semibold uppercase tracking-[0.2em] ${b.accent}`}>{b.tag}</p>
-          <p className="mt-2 max-w-[80%] text-3xl font-black leading-[1.05] lg:text-4xl">{b.title}</p>
-          <p className="mt-2 max-w-[60%] text-sm opacity-85">{b.text}</p>
-          <span className={`relative z-10 mt-auto w-fit rounded-full px-5 py-2.5 text-sm font-bold transition group-hover:scale-105 ${b.btn}`}>
-            {b.cta} →
-          </span>
-          <div className={`pointer-events-none absolute -bottom-2 -right-4 h-32 w-48 opacity-90 transition duration-500 group-hover:translate-x-1 ${b.accent}`}>
-            {b.art}
-          </div>
-        </Link>
-      ))}
+    <section className="mt-8 grid grid-cols-2 gap-3 md:mt-10 md:grid-cols-3 md:gap-4">
+      {banners.map((b, i) => {
+        const wide = i === 0; // en móvil el primero va a todo el ancho y los otros dos, lado a lado
+        return (
+          <Link
+            key={b.title}
+            href={b.href}
+            className={`group relative flex flex-col overflow-hidden rounded-2xl transition hover:-translate-y-1 hover:shadow-xl md:col-span-1 md:aspect-auto md:min-h-72 md:rounded-3xl md:p-7 ${
+              wide ? "col-span-2 min-h-[170px] p-5" : "aspect-square p-4"
+            } ${b.bg}`}
+          >
+            <p className={`font-semibold uppercase md:text-xs md:tracking-[0.2em] ${wide ? "text-[10px] tracking-[0.2em]" : "text-[8px] tracking-[0.15em]"} ${b.accent}`}>{b.tag}</p>
+            <p
+              className={`mt-1.5 font-black leading-[1.05] md:mt-2 md:max-w-[80%] md:text-3xl lg:text-4xl ${wide ? "max-w-[65%] text-2xl" : "text-lg"}`}
+            >
+              {b.title}
+            </p>
+            <p className={`mt-1 opacity-85 md:mt-2 md:block md:max-w-[60%] md:text-sm ${wide ? "max-w-[60%] text-xs" : "hidden"}`}>{b.text}</p>
+            <span
+              className={`relative z-10 mt-auto w-fit rounded-full px-3 py-1.5 text-xs font-bold transition group-hover:scale-105 md:px-5 md:py-2.5 md:text-sm ${b.btn}`}
+            >
+              {b.cta} →
+            </span>
+            <div
+              className={`pointer-events-none absolute opacity-90 transition duration-500 group-hover:translate-x-1 md:-bottom-2 md:-right-4 md:h-32 md:w-48 ${
+                wide ? "-bottom-1 -right-2 h-24 w-36" : "-bottom-2 -right-3 h-16 w-24"
+              } ${b.accent}`}
+            >
+              {b.art}
+            </div>
+          </Link>
+        );
+      })}
     </section>
   );
 }

@@ -3,71 +3,71 @@ import Link from "next/link";
 
 function Photo({ code, alt, className = "" }: { code: string; alt: string; className?: string }) {
   return (
-    <div className={`overflow-hidden rounded-2xl bg-white shadow-lg ring-4 ring-white/70 transition duration-500 ${className}`}>
+    <div className={`overflow-hidden rounded-xl bg-white shadow-lg ring-2 ring-white/70 md:rounded-2xl md:ring-4 transition duration-500 ${className}`}>
       <Image src={`/productos/${code}.jpg`} alt={alt} fill sizes="240px" className="object-cover" />
     </div>
   );
 }
 
 const Cta = ({ children, className }: { children: React.ReactNode; className: string }) => (
-  <span className={`mt-auto w-fit rounded-full px-5 py-2.5 text-sm font-bold transition group-hover:scale-105 ${className}`}>{children} →</span>
+  <span className={`mt-auto w-fit rounded-full px-3 py-1.5 text-xs font-bold md:px-5 md:py-2.5 md:text-sm transition group-hover:scale-105 ${className}`}>{children} →</span>
 );
 
 export function BentoBanners() {
   return (
-    <section className="mt-10 grid gap-4 md:grid-cols-3 md:grid-rows-2">
+    <section className="mt-8 grid grid-cols-2 gap-3 md:mt-10 md:grid-cols-3 md:grid-rows-2 md:gap-4">
       {/* Rectángulo grande */}
       <Link
         href="/categoria/lacteos"
-        className="group relative flex min-h-[420px] flex-col overflow-hidden rounded-3xl bg-bosque p-8 text-crema transition hover:shadow-xl md:col-span-2 md:row-span-2 md:min-h-[560px] md:p-10"
+        className="group relative col-span-2 flex min-h-[230px] flex-col overflow-hidden rounded-2xl bg-bosque p-5 text-crema transition hover:shadow-xl md:row-span-2 md:min-h-[560px] md:rounded-3xl md:p-10"
       >
-        <p className="text-xs font-semibold uppercase tracking-[0.25em] text-[#8fd19e]">Semana del Sur</p>
-        <p className="mt-3 max-w-md font-display text-5xl font-bold leading-[0.95] md:text-6xl">
-          Sabores del sur <span className="italic text-[#f4b6b6]">para tu mesa</span>
+        <p className="text-[10px] font-semibold uppercase tracking-[0.25em] text-[#9be27a] md:text-xs">Semana del ahorro</p>
+        <p className="mt-2 max-w-[58%] font-display text-[28px] font-bold leading-[0.95] sm:max-w-md sm:text-5xl md:mt-3 md:text-6xl">
+          Arma tu pedido <span className="text-sol">por mayor</span>
         </p>
-        <p className="mt-4 max-w-[300px] text-crema/80">Quesos de Frutillar, lácteos Colun de La Unión y salmón del seno de Reloncaví.</p>
-        <Cta className="relative z-10 bg-crema text-bosque">Ver productos del sur</Cta>
+        <p className="mt-4 hidden max-w-[300px] text-crema/80 sm:block">Quesos, lácteos y salmón con precio especial llevando 6 o más.</p>
+        <Cta className="relative z-10 mt-4 bg-crema text-bosque md:mt-auto">Ver lácteos y quesos</Cta>
 
-        <div className="pointer-events-none absolute bottom-8 right-6 hidden items-end gap-3 sm:flex md:bottom-10 md:right-10">
-          <Photo code="7801930018829" alt="Queso mantecoso Frutillar" className="relative h-40 w-32 -rotate-6 group-hover:-rotate-3 md:h-44 md:w-32" />
-          <Photo code="7809611719188" alt="Salmón Aqua" className="relative z-10 mb-8 h-48 w-36 group-hover:-translate-y-2 md:h-52 md:w-36" />
-          <Photo code="7802920009070" alt="Yoghurt Colun" className="relative h-36 w-28 rotate-6 group-hover:rotate-3 md:h-40 md:w-28" />
+        <div className="pointer-events-none absolute bottom-4 right-3 flex items-end gap-1.5 sm:bottom-8 sm:right-6 sm:gap-3 md:bottom-10 md:right-10">
+          <Photo code="7801930018829" alt="Queso mantecoso Frutillar" className="relative h-20 w-16 -rotate-6 group-hover:-rotate-3 sm:h-40 sm:w-32 md:h-44" />
+          <Photo code="7809611719188" alt="Salmón Aqua" className="relative z-10 mb-5 h-24 w-[72px] group-hover:-translate-y-2 sm:mb-8 sm:h-48 sm:w-36 md:h-52" />
+          <Photo code="7802920009070" alt="Yoghurt Colun" className="relative h-[72px] w-14 rotate-6 group-hover:rotate-3 sm:h-36 sm:w-28 md:h-40" />
         </div>
-        <span className="absolute right-8 top-8 hidden rounded-full bg-copihue px-4 py-2 text-center text-sm font-bold leading-tight text-white shadow-lg md:block">
+        <span className="absolute right-4 top-4 rounded-full bg-copihue px-3 py-1.5 text-center text-[11px] font-bold leading-tight text-white shadow-lg md:right-8 md:top-8 md:px-4 md:py-2 md:text-sm">
           hasta<br />
-          <span className="text-2xl">-25%</span>
+          <span className="text-lg md:text-2xl">-25%</span>
         </span>
       </Link>
 
       {/* Cuadrado superior */}
       <Link
         href="/categoria/bebidas"
-        className="group relative flex aspect-square flex-col overflow-hidden rounded-3xl bg-[#3b2414] p-7 text-[#f6d28b] transition hover:shadow-xl md:aspect-auto"
+        className="group relative flex aspect-square flex-col overflow-hidden rounded-2xl bg-[#3b2414] p-4 md:rounded-3xl md:p-7 text-[#f6d28b] transition hover:shadow-xl md:aspect-auto"
       >
-        <p className="text-xs font-semibold uppercase tracking-[0.25em] text-[#f2a93b]">Hecha en Valdivia</p>
-        <p className="mt-2 text-3xl font-black leading-none">Cervezas del sur</p>
-        <p className="mt-2 text-4xl font-black leading-none text-white">
+        <p className="text-[9px] font-semibold uppercase tracking-[0.2em] text-[#f2a93b] md:text-xs md:tracking-[0.25em]">Para el asado</p>
+        <p className="mt-1.5 text-lg font-black leading-none md:mt-2 md:text-3xl">Cervezas por caja</p>
+        <p className="mt-1.5 text-xl font-black leading-none text-white md:mt-2 md:text-4xl">
           2 x $4.290
         </p>
         <Cta className="relative z-10 bg-[#f2a93b] text-[#3b2414]">Ver cervezas</Cta>
-        <p className="relative z-10 mt-3 max-w-[55%] text-[10px] font-semibold uppercase leading-snug tracking-wide text-[#f6d28b]/70">
+        <p className="relative z-10 mt-2 max-w-[60%] text-[7px] md:mt-3 md:max-w-[55%] md:text-[10px] font-semibold uppercase leading-snug tracking-wide text-[#f6d28b]/70">
           Advertencia: el consumo nocivo de alcohol daña tu salud
         </p>
-        <Photo code="7802107000869" alt="Cerveza Kunstmann Torobayo" className="absolute -bottom-6 right-5 h-40 w-28 rotate-6 group-hover:rotate-3" />
+        <Photo code="7802107000869" alt="Cerveza Kunstmann Torobayo" className="absolute -bottom-4 right-2 h-24 w-16 rotate-6 group-hover:rotate-3 md:-bottom-6 md:right-5 md:h-40 md:w-28" />
       </Link>
 
       {/* Cuadrado inferior */}
       <Link
         href="/categoria/panaderia"
-        className="group relative flex aspect-square flex-col overflow-hidden rounded-3xl bg-[#f6e58d] p-7 text-tinta transition hover:shadow-xl md:aspect-auto"
+        className="group relative flex aspect-square flex-col overflow-hidden rounded-2xl bg-sol p-4 md:rounded-3xl md:p-7 text-tinta transition hover:shadow-xl md:aspect-auto"
       >
-        <p className="text-xs font-semibold uppercase tracking-[0.25em] text-bosque">Para la once</p>
-        <p className="mt-2 text-3xl font-black leading-none">Arma tu once</p>
-        <p className="mt-2 text-4xl font-black leading-none text-copihue">-20%</p>
-        <p className="mt-1 max-w-[50%] text-sm text-tinta/70">en pan, mantequilla y té</p>
+        <p className="text-[9px] font-semibold uppercase tracking-[0.2em] text-bosque md:text-xs md:tracking-[0.25em]">Para la once</p>
+        <p className="mt-1.5 text-lg font-black leading-none md:mt-2 md:text-3xl">Arma tu once</p>
+        <p className="mt-1.5 text-2xl font-black leading-none text-copihue md:mt-2 md:text-4xl">-20%</p>
+        <p className="mt-1 max-w-[60%] text-[11px] leading-tight text-tinta/70 md:max-w-[50%] md:text-sm">en pan, mantequilla y té</p>
         <Cta className="relative z-10 bg-bosque text-crema">Ver panadería</Cta>
-        <Photo code="7803403003271" alt="Pan de molde Ideal" className="absolute -bottom-8 right-28 h-36 w-24 -rotate-6 group-hover:-rotate-3" />
-        <Photo code="7802900121013" alt="Mantequilla Soprole" className="absolute bottom-3 right-3 h-24 w-28 rotate-6 group-hover:rotate-3" />
+        <Photo code="7803403003271" alt="Pan de molde Ideal" className="absolute -bottom-6 right-14 h-20 w-14 -rotate-6 group-hover:-rotate-3 md:-bottom-8 md:right-28 md:h-36 md:w-24" />
+        <Photo code="7802900121013" alt="Mantequilla Soprole" className="absolute bottom-2 right-2 h-14 w-16 rotate-6 group-hover:rotate-3 md:bottom-3 md:right-3 md:h-24 md:w-28" />
       </Link>
     </section>
   );

@@ -33,7 +33,7 @@ async function ProductContent({ params }: { params: PageProps<"/producto/[id]">[
 
   return (
     <div className="bg-white">
-      <div className="mx-auto max-w-[1600px] px-4 pb-4 pt-6 lg:px-8">
+      <div className="shell pb-4 pt-6">
         <nav className="flex flex-wrap items-center gap-x-3 gap-y-1 text-lg text-tinta/70" aria-label="Ruta de navegación">
           <Link href="/" className="underline underline-offset-2 hover:text-bosque">Inicio</Link>
           <span>/</span>
