@@ -39,7 +39,7 @@ export function BuyBox({ product, suggestion }: { product: Product; suggestion?:
       <h1 className="mt-2 text-3xl font-bold leading-tight text-tinta">
         {product.name} {product.unit}
       </h1>
-      <p className="mt-4 text-5xl font-bold tracking-tight text-tinta">{formatCLP(product.price)}</p>
+      <p className={`mt-4 text-5xl font-bold tracking-tight ${product.oldPrice ? "text-oferta" : "text-tinta"}`}>{formatCLP(product.price)}</p>
       {perUnit && <p className="mt-3 text-lg text-tinta/80">{perUnit.replace(" x ", "/").replace("/kg", "/Kilo").replace("/lt", "/Litro").replace("/un", "/Unidad")}</p>}
 
       <div className="mt-5 flex w-fit items-center gap-4 rounded-xl border-2 border-dashed border-copihue/60 bg-sol/25 px-4 py-3">
@@ -51,7 +51,7 @@ export function BuyBox({ product, suggestion }: { product: Product; suggestion?:
       </div>
 
       <div className="mt-6 max-w-xs">
-        <AddToCart id={product.id} size="lg" label="Agregar al carro" shape="rounded-full" />
+        <AddToCart id={product.id} size="lg" label="Agregar al carro" />
       </div>
 
       <hr className="my-7 border-linea" />

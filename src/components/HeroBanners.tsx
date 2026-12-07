@@ -22,6 +22,11 @@ const AlcoholWarning = () => (
   </div>
 );
 
+/** Solo móvil: resume la oferta que en escritorio va en los paneles laterales. */
+const MobileDeal = ({ children, className = "bg-copihue text-white" }: { children: React.ReactNode; className?: string }) => (
+  <p className={`mt-3 w-fit -rotate-2 rounded-xl px-3 py-1.5 font-display text-lg font-extrabold leading-none shadow-md md:hidden ${className}`}>{children}</p>
+);
+
 type Slide = { href: string; label: string; content: React.ReactNode };
 
 const slides: Slide[] = [
@@ -32,10 +37,13 @@ const slides: Slide[] = [
       <>
         <div className="flex w-full flex-col justify-center bg-bosque-dark px-8 md:w-[34%]">
           <p className="w-fit rounded-full bg-sol px-3 py-1 font-display text-lg font-extrabold text-bosque-dark">Yerko Mayorista</p>
-          <p className="mt-2 font-display text-5xl font-extrabold leading-[0.9] text-white lg:text-6xl">
+          <p className="mt-2 font-display text-[2.6rem] font-extrabold leading-[0.9] text-white md:text-5xl lg:text-6xl">
             Tu socio en <span className="text-yerko">el ahorro</span>
           </p>
-          <p className="mt-3 text-sm text-white/80">Precios por mayor para tu casa y tu negocio</p>
+          <p className="mt-3 hidden text-sm text-white/80 md:block">Precios por mayor para tu casa y tu negocio</p>
+          <MobileDeal>
+            Hasta 25% dcto <span className="font-sans text-xs font-semibold opacity-90">por caja</span>
+          </MobileDeal>
         </div>
         <div className="relative hidden w-[36%] items-center justify-center gap-4 bg-sol md:flex">
           <Photo code="7801930018829" alt="Queso mantecoso Frutillar" className="h-40 w-32 -rotate-6 lg:h-48 lg:w-36" />
@@ -60,8 +68,10 @@ const slides: Slide[] = [
       <>
         <div className="flex w-full flex-col justify-center bg-[#3b2414] px-8 text-[#f6d28b] md:w-[36%]">
           <p className="text-sm font-semibold uppercase tracking-[0.25em]">Para el asado</p>
-          <p className="mt-2 font-display text-5xl font-bold leading-none lg:text-6xl">Cervezas por caja</p>
-          <p className="mt-3 text-sm text-[#f6d28b]/80">Lager, ale y ámbar a precio mayorista.</p>
+          <p className="mt-2 font-display text-[2.6rem] font-bold leading-none md:text-5xl lg:text-6xl">Cervezas por caja</p>
+          <p className="mt-3 hidden text-sm text-[#f6d28b]/80 md:block">Lager, ale y ámbar a precio mayorista.</p>
+          <MobileDeal className="bg-[#f2a93b] text-[#3b2414]">15% dcto en Torobayo</MobileDeal>
+          <p className="mt-3 text-[10px] font-semibold uppercase tracking-wide text-[#f6d28b]/70 md:hidden">El consumo nocivo de alcohol daña tu salud</p>
         </div>
         <div className="relative hidden w-[22%] items-center justify-center bg-[#c98a2b] md:flex">
           <Photo code="7802107000869" alt="Cerveza Kunstmann Torobayo" className="h-52 w-36 lg:h-60 lg:w-40" />
@@ -84,8 +94,9 @@ const slides: Slide[] = [
       <>
         <div className="flex w-full flex-col justify-center bg-cielo px-8 text-white md:w-[38%]">
           <p className="text-sm font-semibold uppercase tracking-[0.25em] text-white/70">Precio por mayor</p>
-          <p className="mt-2 font-display text-5xl font-bold leading-none lg:text-6xl">Lácteos y quesos</p>
-          <p className="mt-3 text-sm text-white/80">Yoghurt, quesos y mantequilla para tu casa o tu almacén.</p>
+          <p className="mt-2 font-display text-[2.6rem] font-bold leading-none md:text-5xl lg:text-6xl">Lácteos y quesos</p>
+          <p className="mt-3 hidden text-sm text-white/80 md:block">Yoghurt, quesos y mantequilla para tu casa o tu almacén.</p>
+          <MobileDeal className="bg-white text-cielo">Lleva 3, paga 2 en yoghurt</MobileDeal>
         </div>
         <div className="hidden flex-1 items-center justify-center gap-5 bg-[#dcebf7] md:flex">
           <Photo code="7802920116013" alt="Parmesano Colun" className="h-44 w-32 -rotate-3 lg:h-52 lg:w-40" />
@@ -132,6 +143,7 @@ const slides: Slide[] = [
           <p className="text-lg font-semibold text-[#f3d27a]">Yerko Mayorista te da más</p>
           <p className="font-display text-6xl font-bold leading-none text-[#f3d27a] lg:text-7xl">Navidad</p>
           <p className="mt-3 text-sm text-white/80">Todo para tu cena, a precio mayorista.</p>
+          <MobileDeal className="bg-[#f3d27a] text-[#7a0f1f]">Ver productos →</MobileDeal>
         </div>
         <div className="hidden flex-1 items-center justify-center gap-5 bg-[#0f7a2e] md:flex">
           <Photo code="7613033907289" alt="Nescafé Tradición" className="h-44 w-32 -rotate-6 lg:h-52 lg:w-36" />
@@ -156,13 +168,19 @@ export function HeroBanners() {
   const touchX = useRef<number | null>(null);
 
   useEffect(() => {
-    if (paused) return;
-    const t = setInterval(() => setIndex((i) => (i + 1) % slides.length), 3500);
+    if (paused || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const t = setInterval(() => setIndex((i) => (i + 1) % slides.length), 6000);
     return () => clearInterval(t);
   }, [paused]);
 
   return (
-    <section className="mt-6" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} aria-roledescription="carrusel">
+    <section
+      className="mt-6"
+      onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}
+      onFocus={() => setPaused(true)}
+      onBlur={() => setPaused(false)}
+      aria-roledescription="carrusel"
+    >
       <div className="relative">
         <div
           className="overflow-hidden rounded-3xl"

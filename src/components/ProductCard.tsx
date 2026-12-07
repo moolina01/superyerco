@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
-import { formatCLP, getCategory, rating, unitPrice, wholesale, type Product } from "@/lib/data";
-import { AddToCart } from "./AddToCart";
+import { formatCLP, getCategory, rating, unitPrice, type Product } from "@/lib/data";
+import { AddToCart, WholesaleChip } from "./AddToCart";
 
 export function ProductTile({ product, className = "", sizes = "200px" }: { product: Product; className?: string; sizes?: string }) {
   const tint = getCategory(product.category)?.tint ?? "#eee";
@@ -23,26 +23,33 @@ export function ProductTile({ product, className = "", sizes = "200px" }: { prod
 
 export function ProductCard({ product, rank, note, badge = false }: { product: Product; rank?: number; note?: string; badge?: boolean }) {
   const perUnit = unitPrice(product);
-  const w = wholesale(product);
+  const discount = product.oldPrice ? Math.round((1 - product.price / product.oldPrice) * 100) : 0;
 
   return (
-    <article className="flex h-full flex-col bg-white px-1">
-      {badge && (
+    <article className="flex h-full flex-col rounded-2xl bg-white p-2.5 ring-1 ring-linea transition hover:shadow-lg hover:ring-tinta/15 sm:p-4">
+      {badge && (product.oldPrice || product.local) && (
         <p
-          className={`mb-4 h-7 rounded-full text-center text-sm font-bold leading-7 sm:text-base ${
-            product.oldPrice ? "bg-sol text-tinta" : product.local ? "bg-musgo text-bosque" : ""
+          className={`mb-3 w-fit rounded-full px-3 text-xs font-bold leading-6 sm:text-sm ${
+            product.oldPrice ? "bg-oferta text-white" : "bg-musgo text-bosque"
           }`}
         >
-          {product.oldPrice ? "Oferta" : product.local ? "Hecho en Chile" : ""}
+          {product.oldPrice ? "Oferta" : "Hecho en Chile"}
         </p>
       )}
       <Link href={`/producto/${product.id}`} className="group relative block">
         {rank && (
           <span
-            className={`absolute left-0 top-0 z-10 grid h-8 min-w-8 place-items-center rounded-lg px-1.5 font-display text-lg sm:h-11 sm:min-w-11 sm:rounded-xl sm:px-2 sm:text-2xl font-bold text-white shadow-md ${rank <= 3 ? "bg-copihue" : "bg-bosque"}`}
+            className={`absolute left-0 top-0 z-10 grid h-7 w-7 place-items-center rounded-full pt-0.5 font-display text-base font-extrabold leading-none shadow-md sm:h-9 sm:w-9 sm:text-xl ${
+              rank <= 3 ? "bg-sol text-tinta ring-2 ring-white" : "bg-white text-tinta/80 ring-1 ring-linea"
+            }`}
             aria-label={`Puesto ${rank}`}
           >
             {rank}
+          </span>
+        )}
+        {discount > 0 && (
+          <span className="absolute right-0 top-0 z-10 rounded-lg bg-oferta px-1.5 py-0.5 font-display text-sm font-extrabold text-white shadow-md sm:px-2 sm:py-1 sm:text-lg">
+            -{discount}%
           </span>
         )}
         <div className="relative aspect-square overflow-hidden">
@@ -60,26 +67,25 @@ export function ProductCard({ product, rank, note, badge = false }: { product: P
         </div>
       </Link>
 
-      <div className="mt-3 flex flex-wrap items-baseline gap-x-2 sm:mt-5 sm:gap-x-3">
-        <span className="text-lg font-bold text-tinta sm:text-2xl">{formatCLP(product.price)}</span>
-        {product.oldPrice ? (
-          <span className="text-xs text-tinta/60 line-through sm:text-base">{formatCLP(product.oldPrice)}</span>
-        ) : (
-          <span className="text-xs text-tinta/60 sm:text-lg">x {product.unit}</span>
-        )}
-      </div>
-      <p className="mt-1.5 flex w-fit items-center gap-1.5 rounded-md bg-sol px-1.5 py-0.5 text-[11px] font-bold leading-tight text-tinta sm:px-2 sm:text-sm">
-        <span className="rounded bg-tinta px-1 text-[10px] font-extrabold tracking-wide text-sol sm:text-xs">x{w.qty}</span>
-        {formatCLP(w.price)} c/u
+      <p className="mt-3 flex items-center justify-between gap-2 text-xs text-tinta/55 sm:mt-4 sm:text-sm">
+        <span className="truncate">{product.brand}</span>
+        <span className="flex shrink-0 items-center gap-0.5 text-tinta/70">
+          <svg viewBox="0 0 20 20" className="h-3.5 w-3.5 text-[#f5b800] sm:h-4 sm:w-4" fill="currentColor" aria-hidden>
+            <path d="M10 1.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L10 14.9l-5.2 2.7 1-5.8L1.5 7.7l5.9-.9z" />
+          </svg>
+          {rating(product)}
+        </span>
       </p>
-      {perUnit && (
-        <span className="mt-1 w-fit rounded-md bg-[#f1f1f1] px-1.5 py-0.5 text-[11px] text-tinta/70 sm:px-2 sm:text-sm">{perUnit}</span>
-      )}
-
-      <p className="mt-3 text-xs text-tinta/55 sm:mt-6 sm:text-base">{product.brand}</p>
-      <Link href={`/producto/${product.id}`} className="mt-0.5 line-clamp-2 min-h-[2.5rem] text-sm leading-snug text-tinta hover:underline sm:mt-1 sm:min-h-[3.25rem] sm:text-lg">
+      <Link href={`/producto/${product.id}`} className="mt-0.5 line-clamp-2 min-h-[2.5rem] text-sm leading-snug text-tinta hover:underline sm:min-h-[3rem] sm:text-base">
         {product.name} {product.unit}
       </Link>
+
+      <div className="mt-2 flex flex-wrap items-baseline gap-x-2 sm:mt-3">
+        <span className={`text-lg font-bold sm:text-2xl ${product.oldPrice ? "text-oferta" : "text-tinta"}`}>{formatCLP(product.price)}</span>
+        {product.oldPrice && <span className="text-xs text-tinta/50 line-through sm:text-sm">{formatCLP(product.oldPrice)}</span>}
+      </div>
+      {perUnit && <p className="text-[11px] text-tinta/55 sm:text-xs">{perUnit}</p>}
+      <WholesaleChip id={product.id} className="mt-2" />
 
       {note && (
         <p className="mt-2 flex items-center gap-1.5 text-xs font-medium text-bosque sm:text-sm">
@@ -90,15 +96,9 @@ export function ProductCard({ product, rank, note, badge = false }: { product: P
         </p>
       )}
 
-      <div className="mt-auto pt-3 sm:pt-5">
+      <div className="mt-auto pt-3 sm:pt-4">
         <AddToCart id={product.id} />
       </div>
-      <p className="mt-2 flex items-center gap-1 text-xs text-tinta/80 sm:mt-4 sm:gap-1.5 sm:text-base">
-        <svg viewBox="0 0 20 20" className="h-4 w-4 text-[#f5b800] sm:h-5 sm:w-5" fill="currentColor" aria-hidden>
-          <path d="M10 1.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L10 14.9l-5.2 2.7 1-5.8L1.5 7.7l5.9-.9z" />
-        </svg>
-        {rating(product)}
-      </p>
     </article>
   );
 }

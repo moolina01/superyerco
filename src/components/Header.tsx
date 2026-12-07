@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { branches, categories, formatCLP, normalize, products, searchProducts, searchSuggestions, subcategories } from "@/lib/data";
+import { FREE_SHIPPING_FROM, branches, categories, formatCLP, normalize, products, searchProducts, searchSuggestions, subcategories } from "@/lib/data";
 import { useCart } from "./CartProvider";
 import { ProductTile } from "./ProductCard";
 import { CategoryIcon } from "./CategoryIcon";
@@ -546,6 +546,21 @@ export function Header() {
                 </span>
               </span>
               <span className="text-xs font-semibold tabular-nums sm:text-sm">{formatCLP(subtotal)}</span>
+              {count > 0 && (
+                <span
+                  className="mt-0.5 block h-1 w-full min-w-12 overflow-hidden rounded-full bg-tinta/15"
+                  title={
+                    subtotal >= FREE_SHIPPING_FROM
+                      ? "¡Tienes despacho gratis!"
+                      : `Te faltan ${formatCLP(FREE_SHIPPING_FROM - subtotal)} para despacho gratis`
+                  }
+                >
+                  <span
+                    className={`block h-full rounded-full transition-all duration-500 ${subtotal >= FREE_SHIPPING_FROM ? "bg-bosque" : "bg-copihue"}`}
+                    style={{ width: `${Math.min(subtotal / FREE_SHIPPING_FROM, 1) * 100}%` }}
+                  />
+                </span>
+              )}
             </button>
           </div>
         </div>
