@@ -8,6 +8,7 @@ import { WeeklyTop } from "@/components/WeeklyTop";
 import { BentoBanners } from "@/components/BentoBanners";
 import { LongBanner } from "@/components/LongBanner";
 import { Reveal } from "@/components/Reveal";
+import { KitStrip } from "@/components/kits/KitStrip";
 
 export default function Home() {
   const bestSellers = [
@@ -44,9 +45,10 @@ export default function Home() {
           <h2 className="text-2xl font-bold text-tinta lg:text-3xl">
             Categorías
           </h2>
-          <div className="no-scrollbar -mx-4 mt-4 flex snap-x gap-2.5 overflow-x-auto scroll-px-4 px-4 pb-1 lg:mx-0 lg:mt-5 lg:grid lg:grid-cols-7 lg:gap-3 lg:overflow-visible lg:px-0">
+          <div className="no-scrollbar -mx-4 mt-4 flex snap-x gap-2.5 overflow-x-auto scroll-px-4 px-4 pb-1 lg:mx-0 lg:mt-5 lg:grid lg:grid-cols-8 lg:gap-3 lg:overflow-visible lg:px-0">
             {[
               { slug: "ofertas", name: "Ofertas", href: "/ofertas" },
+              { slug: "kits", name: "Kits listos", href: "/kits" },
               ...categories.map((c) => ({
                 ...c,
                 href: `/categoria/${c.slug}`,
@@ -83,6 +85,9 @@ export default function Home() {
       </Reveal>
       <Reveal>
         <ProductCarousel title="Ofertas de la semana" items={offers} />
+      </Reveal>
+      <Reveal stagger=":scope > section > div:last-child > *">
+        <KitStrip />
       </Reveal>
       <Reveal stagger=":scope > section > *">
         <ServiceBanners />

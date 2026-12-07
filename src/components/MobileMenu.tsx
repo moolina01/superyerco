@@ -78,6 +78,11 @@ export function MobileMenu({ open, onClose }: { open: boolean; onClose: () => vo
                 <span className="flex-1">Ofertas</span>
                 <ChevronRight />
               </Link>
+              <Link href="/kits" onClick={onClose} className={`${row} font-bold`}>
+                <CategoryIcon slug="kits" className="h-6 w-6 shrink-0 text-bosque" />
+                <span className="flex-1">Kits listos</span>
+                <ChevronRight />
+              </Link>
 
               <div className="mt-2 border-t border-linea" />
               <p className="px-6 pb-2 pt-5 text-lg font-bold text-tinta/60">Todas las categorías</p>

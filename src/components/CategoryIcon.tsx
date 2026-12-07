@@ -6,6 +6,13 @@ const paths: Record<string, React.ReactNode> = {
       <circle cx="8" cy="8" r="1.4" />
     </>
   ),
+  kits: (
+    <>
+      <path d="M3.5 10h17l-1.6 9.2a1 1 0 01-1 .8H6.1a1 1 0 01-1-.8L3.5 10z" />
+      <path d="M8 10l3-6M16 10l-3-6" />
+      <path d="M9 14v3M12 14v3M15 14v3" />
+    </>
+  ),
   "carnes-pescados": (
     <>
       <path d="M6 12c2-3.3 5-5 8-5s5.5 2 7 5c-1.5 3-4 5-7 5s-6-1.7-8-5z" />

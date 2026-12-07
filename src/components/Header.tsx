@@ -395,6 +395,12 @@ function CategoriesMenu({ onMobile }: { onMobile: () => void }) {
                   Ofertas
                 </Link>
               </li>
+              <li>
+                <Link href="/kits" onClick={close} className="mx-3 flex items-center gap-4 rounded-xl px-3 py-3 font-semibold text-bosque hover:bg-musgo">
+                  <CategoryIcon slug="kits" className="h-7 w-7 shrink-0" />
+                  Kits listos
+                </Link>
+              </li>
               {categories.map((c) => {
                 const isActive = c.slug === active;
                 return (
@@ -580,6 +586,7 @@ export function Header() {
           <span className="hidden h-6 w-px bg-bosque/40 md:block" />
           <nav className="no-scrollbar flex min-w-0 flex-1 items-center gap-6 overflow-x-auto whitespace-nowrap text-[15px]">
             <Link href="/ofertas" className="font-semibold text-copihue hover:underline">Ofertas</Link>
+            <Link href="/kits" className="font-semibold text-bosque hover:underline">Kits listos</Link>
             {categories.map((c) => (
               <Link key={c.slug} href={`/categoria/${c.slug}`} className="text-tinta/85 hover:text-bosque hover:underline">
                 {c.name}
