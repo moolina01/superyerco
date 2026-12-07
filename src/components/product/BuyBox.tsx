@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { discountPct, formatCLP, unitPrice, wholesale, type Product } from "@/lib/data";
 import { AddToCart } from "../AddToCart";
+import { ShareButtons } from "./ShareButtons";
 import { useCart } from "../CartProvider";
 
 const Row = ({ icon, children }: { icon: React.ReactNode; children: React.ReactNode }) => (
@@ -53,6 +54,7 @@ export function BuyBox({ product, suggestion }: { product: Product; suggestion?:
       <div className="mt-6 max-w-xs">
         <AddToCart id={product.id} size="lg" label="Agregar al carro" />
       </div>
+      <ShareButtons product={product} />
 
       <hr className="my-7 border-linea" />
 

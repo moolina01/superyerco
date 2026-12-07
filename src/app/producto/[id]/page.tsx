@@ -1,8 +1,9 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PageSkeleton } from "@/components/PageSkeleton";
-import { getCategory, getProduct, products } from "@/lib/data";
+import { formatCLP, getCategory, getProduct, products, wholesale } from "@/lib/data";
 import { ProductCarousel } from "@/components/ProductCarousel";
 import { ProductGallery } from "@/components/product/ProductGallery";
 import { BuyBox } from "@/components/product/BuyBox";
@@ -10,6 +11,22 @@ import { ProductInfo } from "@/components/product/ProductInfo";
 
 export function generateStaticParams() {
   return products.map((p) => ({ id: p.id }));
+}
+
+export async function generateMetadata({ params }: PageProps<"/producto/[id]">): Promise<Metadata> {
+  const { id } = await params;
+  const p = getProduct(id);
+  if (!p) return {};
+  const w = wholesale(p);
+  const price = p.oldPrice ? `${formatCLP(p.price)} (antes ${formatCLP(p.oldPrice)})` : formatCLP(p.price);
+  const title = `${p.name} ${p.unit} · ${p.brand}`;
+  const description = `${price} · Llevando ${w.qty} o más: ${formatCLP(w.price)} c/u. Despacho y retiro en Yerko Mayorista.`;
+  return {
+    title: `${title} | Yerko Mayorista`,
+    description,
+    openGraph: { title: `${title} · ${formatCLP(p.price)}`, description, siteName: "Yerko Mayorista", locale: "es_CL", type: "website" },
+    twitter: { card: "summary_large_image", title: `${title} · ${formatCLP(p.price)}`, description },
+  };
 }
 
 export default function ProductPage({ params }: PageProps<"/producto/[id]">) {
