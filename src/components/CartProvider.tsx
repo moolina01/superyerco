@@ -2,6 +2,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { branches, getProduct, linePrice, type Product } from "@/lib/data";
+import { evaluateCoupon, findCoupon, type CouponResult } from "@/lib/coupons";
 
 type CartLine = { product: Product; qty: number };
 
@@ -22,6 +23,11 @@ type CartContextValue = {
   notify: (msg: string) => void;
   delivery: Delivery;
   setDelivery: (d: Delivery) => void;
+  /** Cupón aplicado, evaluado contra el subtotal actual */
+  coupon: CouponResult | null;
+  /** Aplica un código; devuelve un mensaje de error o null si quedó aplicado */
+  applyCoupon: (code: string) => string | null;
+  removeCoupon: () => void;
 };
 
 export type Delivery = "despacho" | "retiro";
@@ -35,6 +41,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const [branch, setBranch] = useState(branches[0]);
   const [toast, setToast] = useState<string | null>(null);
   const [delivery, setDelivery] = useState<Delivery>("despacho");
+  const [couponCode, setCouponCode] = useState<string | null>(null);
   const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
@@ -46,6 +53,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         if (data.items) setItems(data.items);
         if (branches.includes(data.branch)) setBranch(data.branch);
         if (data.delivery) setDelivery(data.delivery);
+        if (typeof data.coupon === "string" && findCoupon(data.coupon)) setCouponCode((prev) => prev ?? data.coupon);
       }
     } catch {}
     setLoaded(true);
@@ -54,9 +62,9 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (!loaded) return;
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify({ items, branch, delivery }));
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ items, branch, delivery, coupon: couponCode }));
     } catch {}
-  }, [items, branch, delivery, loaded]);
+  }, [items, branch, delivery, couponCode, loaded]);
 
   useEffect(() => {
     if (!toast) return;
@@ -79,19 +87,35 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     if (p) setToast(`${p.name} agregado al carro`);
   }, []);
 
+  const applyCoupon = useCallback((code: string) => {
+    const c = findCoupon(code);
+    if (!c) return "Ese cupón no existe o ya no está vigente";
+    setCouponCode(c.code);
+    setToast(`Cupón ${c.code} aplicado`);
+    return null;
+  }, []);
+
   const value = useMemo<CartContextValue>(() => {
     const lines = Object.entries(items)
       .map(([id, qty]) => ({ product: getProduct(id)!, qty }))
       .filter((l) => l.product);
+    const subtotal = lines.reduce((s, l) => s + l.qty * linePrice(l.product, l.qty), 0);
+    const found = couponCode ? findCoupon(couponCode) : null;
     return {
       lines,
       count: lines.reduce((s, l) => s + l.qty, 0),
-      subtotal: lines.reduce((s, l) => s + l.qty * linePrice(l.product, l.qty), 0),
+      subtotal,
+      coupon: found ? evaluateCoupon(found, subtotal) : null,
+      applyCoupon,
+      removeCoupon: () => setCouponCode(null),
       savings: lines.reduce((s, l) => s + l.qty * ((l.product.oldPrice ?? l.product.price) - linePrice(l.product, l.qty)), 0),
       qtyOf: (id) => items[id] ?? 0,
       setQty,
       add,
-      clear: () => setItems({}),
+      clear: () => {
+        setItems({});
+        setCouponCode(null);
+      },
       open,
       setOpen,
       branch,
@@ -101,7 +125,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       delivery,
       setDelivery,
     };
-  }, [items, open, branch, toast, delivery, setQty, add]);
+  }, [items, open, branch, toast, delivery, couponCode, setQty, add, applyCoupon]);
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
 }

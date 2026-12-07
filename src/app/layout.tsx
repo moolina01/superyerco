@@ -5,6 +5,8 @@ import { Header } from "@/components/Header";
 import { CartDrawer } from "@/components/CartDrawer";
 import { Footer } from "@/components/Footer";
 import { WhatsAppButton } from "@/components/WhatsAppButton";
+import { WelcomeCoupon } from "@/components/Coupon";
+import { SiteChrome } from "@/components/SiteChrome";
 import "./globals.css";
 
 const body = DM_Sans({ variable: "--font-body", subsets: ["latin"] });
@@ -20,11 +22,16 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="es-CL" className={`${body.variable} ${heading.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col font-sans">
         <CartProvider>
-          <Header />
+          <SiteChrome>
+            <Header />
+          </SiteChrome>
           <main className="flex-1">{children}</main>
-          <Footer />
-          <WhatsAppButton />
+          <SiteChrome>
+            <Footer />
+            <WhatsAppButton />
+          </SiteChrome>
           <CartDrawer />
+          <WelcomeCoupon />
         </CartProvider>
       </body>
     </html>

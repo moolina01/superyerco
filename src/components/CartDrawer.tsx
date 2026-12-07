@@ -4,9 +4,10 @@ import Link from "next/link";
 import { FREE_SHIPPING_FROM, formatCLP, linePrice, wholesale } from "@/lib/data";
 import { useCart } from "./CartProvider";
 import { ProductTile } from "./ProductCard";
+import { CouponField } from "./Coupon";
 
 export function CartDrawer() {
-  const { open, setOpen, lines, subtotal, savings, setQty, toast } = useCart();
+  const { open, setOpen, lines, subtotal, savings, setQty, toast, coupon } = useCart();
   const missing = Math.max(FREE_SHIPPING_FROM - subtotal, 0);
   const progress = Math.min(subtotal / FREE_SHIPPING_FROM, 1) * 100;
 
@@ -84,9 +85,22 @@ export function CartDrawer() {
                   <span>-{formatCLP(savings)}</span>
                 </p>
               )}
+              <CouponField className="mb-3" />
+              {coupon && coupon.discount > 0 && (
+                <p className="flex justify-between text-sm font-semibold text-bosque">
+                  <span>Cupón {coupon.coupon.code}</span>
+                  <span>-{formatCLP(coupon.discount)}</span>
+                </p>
+              )}
+              {coupon?.freeShipping && (
+                <p className="flex justify-between text-sm font-semibold text-bosque">
+                  <span>Cupón {coupon.coupon.code}</span>
+                  <span>Despacho gratis</span>
+                </p>
+              )}
               <p className="flex justify-between text-lg font-bold">
                 <span>Subtotal</span>
-                <span>{formatCLP(subtotal)}</span>
+                <span>{formatCLP(subtotal - (coupon?.discount ?? 0))}</span>
               </p>
               <Link
                 href="/checkout"
