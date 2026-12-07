@@ -10,6 +10,7 @@ import { CategoryIcon } from "./CategoryIcon";
 import { LogoBadge } from "./Logo";
 import { MobileMenu } from "./MobileMenu";
 import { DeliveryIcon } from "./DeliveryIcons";
+import { InstagramIcon } from "./InstagramBadge";
 
 /** Cierra un popover al hacer clic fuera de él. */
 function useClickOutside<T extends HTMLElement>(onOutside: () => void) {
@@ -587,6 +588,10 @@ export function Header() {
           <nav className="no-scrollbar flex min-w-0 flex-1 items-center gap-6 overflow-x-auto whitespace-nowrap text-[15px]">
             <Link href="/ofertas" className="font-semibold text-copihue hover:underline">Ofertas</Link>
             <Link href="/kits" className="font-semibold text-bosque hover:underline">Kits listos</Link>
+            <Link href="/visto-en-instagram" className="flex items-center gap-1.5 font-semibold text-tinta hover:underline">
+              <InstagramIcon className="h-4 w-4" />
+              Visto en Instagram
+            </Link>
             {categories.map((c) => (
               <Link key={c.slug} href={`/categoria/${c.slug}`} className="text-tinta/85 hover:text-bosque hover:underline">
                 {c.name}

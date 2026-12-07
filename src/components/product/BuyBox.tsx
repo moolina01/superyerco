@@ -5,6 +5,8 @@ import Link from "next/link";
 import { discountPct, formatCLP, unitPrice, wholesale, type Product } from "@/lib/data";
 import { AddToCart } from "../AddToCart";
 import { ShareButtons } from "./ShareButtons";
+import { InstagramIcon } from "../InstagramBadge";
+import { instagramPost } from "@/lib/social";
 import { useCart } from "../CartProvider";
 
 const Row = ({ icon, children }: { icon: React.ReactNode; children: React.ReactNode }) => (
@@ -20,6 +22,7 @@ export function BuyBox({ product, suggestion }: { product: Product; suggestion?:
   const { branch, add } = useCart();
   const off = discountPct(product);
   const perUnit = unitPrice(product);
+  const igPost = instagramPost(product.id);
 
   return (
     <div className="rounded-2xl border border-linea bg-white p-7">
@@ -32,6 +35,20 @@ export function BuyBox({ product, suggestion }: { product: Product; suggestion?:
           )}
           {product.local && <span className="rounded-md bg-[#d7eef5] px-2.5 py-1 text-sm font-semibold text-tinta">Hecho en Chile</span>}
         </div>
+      )}
+
+      {igPost && (
+        <a
+          href={igPost.url}
+          className="mt-5 flex items-center gap-3 rounded-xl bg-[#fdf2f6] px-3 py-2.5 ring-1 ring-[#e1306c]/20 transition hover:ring-[#e1306c]/50"
+        >
+          <InstagramIcon className="h-9 w-9 shrink-0" />
+          <span className="min-w-0 flex-1 leading-tight">
+            <span className="block text-sm font-bold text-tinta">Visto en Instagram</span>
+            <span className="block truncate text-sm text-tinta/65">“{igPost.caption}” · Mira el reel</span>
+          </span>
+          <span className="text-tinta/40">→</span>
+        </a>
       )}
 
       <Link href={`/categoria/${product.category}`} className="mt-5 block w-fit text-lg text-tinta/80 underline underline-offset-2 hover:text-bosque">

@@ -2,6 +2,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { formatCLP, getCategory, rating, unitPrice, type Product } from "@/lib/data";
 import { AddToCart, WholesaleChip } from "./AddToCart";
+import { InstagramBadge } from "./InstagramBadge";
+import { instagramPost } from "@/lib/social";
 
 export function ProductTile({ product, className = "", sizes = "200px" }: { product: Product; className?: string; sizes?: string }) {
   const tint = getCategory(product.category)?.tint ?? "#eee";
@@ -24,6 +26,7 @@ export function ProductTile({ product, className = "", sizes = "200px" }: { prod
 export function ProductCard({ product, rank, note, badge = false }: { product: Product; rank?: number; note?: string; badge?: boolean }) {
   const perUnit = unitPrice(product);
   const discount = product.oldPrice ? Math.round((1 - product.price / product.oldPrice) * 100) : 0;
+  const seenOnIg = !!instagramPost(product.id);
 
   return (
     <article className="flex h-full flex-col rounded-2xl bg-white p-2.5 ring-1 ring-linea transition hover:shadow-lg hover:ring-tinta/15 sm:p-4">
@@ -64,6 +67,7 @@ export function ProductCard({ product, rank, note, badge = false }: { product: P
           ) : (
             <span className="grid h-full place-items-center text-5xl sm:text-7xl">{product.emoji}</span>
           )}
+          {seenOnIg && <InstagramBadge className="absolute bottom-1 left-0 z-10" />}
         </div>
       </Link>
 
