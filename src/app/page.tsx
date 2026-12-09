@@ -6,7 +6,6 @@ import { ClubBanner, HeroBanners } from "@/components/HeroBanners";
 import { ServiceBanners } from "@/components/ServiceBanners";
 import { WeeklyTop } from "@/components/WeeklyTop";
 import { BentoBanners } from "@/components/BentoBanners";
-import { LongBanner } from "@/components/LongBanner";
 import { Reveal } from "@/components/Reveal";
 import { KitStrip } from "@/components/kits/KitStrip";
 
@@ -86,17 +85,14 @@ export default function Home() {
       <Reveal>
         <ProductCarousel title="Ofertas de la semana" items={offers} />
       </Reveal>
-      <Reveal stagger=":scope > section > div:last-child > *">
-        <KitStrip />
-      </Reveal>
       <Reveal stagger=":scope > section > *">
         <ServiceBanners />
       </Reveal>
       <Reveal>
         <ProductCarousel title="Hecho en Chile" items={local} />
       </Reveal>
-      <Reveal>
-        <LongBanner />
+      <Reveal stagger=":scope > section > div:last-child > *">
+        <KitStrip />
       </Reveal>
     </div>
   );
