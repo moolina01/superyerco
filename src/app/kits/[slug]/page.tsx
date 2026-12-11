@@ -39,7 +39,7 @@ async function KitContent({ params }: { params: PageProps<"/kits/[slug]">["param
 
   return (
     <div className="shell pb-16 pt-6">
-      <nav className="flex flex-wrap items-center gap-x-3 text-sm text-tinta/70" aria-label="Ruta de navegación">
+      <nav className="flex flex-wrap items-center gap-x-2 text-sm sm:gap-x-3 text-tinta/70" aria-label="Ruta de navegación">
         <Link href="/" className="underline underline-offset-2 hover:text-bosque">Inicio</Link>
         <span>/</span>
         <Link href="/kits" className="underline underline-offset-2 hover:text-bosque">Kits</Link>
@@ -47,8 +47,9 @@ async function KitContent({ params }: { params: PageProps<"/kits/[slug]">["param
         <span className="text-tinta">{kit.name}</span>
       </nav>
 
-      <div className="mt-6 grid gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-12">
-        <div className="lg:sticky lg:top-40 lg:self-start">
+      {/* minmax(0,1fr): sin esto, el texto truncado de la tarjeta social estira la columna más allá de la pantalla */}
+      <div className="mt-5 grid grid-cols-[minmax(0,1fr)] gap-8 sm:mt-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-12">
+        <div className="min-w-0 lg:sticky lg:top-40 lg:self-start">
           <KitCover kit={kit} large className="aspect-[4/5] rounded-3xl sm:aspect-[4/3] lg:aspect-[4/5]" />
           <a
             href={kit.social.url}
@@ -74,7 +75,7 @@ async function KitContent({ params }: { params: PageProps<"/kits/[slug]">["param
             {others.map((k) => (
               <Link key={k.slug} href={`/kits/${k.slug}`} className="group flex items-center gap-4 rounded-2xl bg-white p-3 ring-1 ring-linea transition hover:shadow-lg">
                 <KitCover kit={k} className="aspect-square w-24 shrink-0 rounded-xl [&>span]:hidden" />
-                <span>
+                <span className="min-w-0">
                   <span className="block font-display text-xl font-extrabold text-tinta">{k.name}</span>
                   <span className="block text-sm text-tinta/60">{k.tagline}</span>
                 </span>

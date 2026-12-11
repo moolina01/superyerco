@@ -7,7 +7,7 @@ import { formatCLP, getCategory, getProduct, products, wholesale } from "@/lib/d
 import { ProductCarousel } from "@/components/ProductCarousel";
 import { ProductGallery } from "@/components/product/ProductGallery";
 import { BuyBox } from "@/components/product/BuyBox";
-import { ProductInfo } from "@/components/product/ProductInfo";
+import { ProductInfo, ProductReviews } from "@/components/product/ProductInfo";
 
 export function generateStaticParams() {
   return products.map((p) => ({ id: p.id }));
@@ -51,7 +51,7 @@ async function ProductContent({ params }: { params: PageProps<"/producto/[id]">[
   return (
     <div className="bg-white">
       <div className="shell pb-4 pt-6">
-        <nav className="flex flex-wrap items-center gap-x-3 gap-y-1 text-lg text-tinta/70" aria-label="Ruta de navegación">
+        <nav className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-tinta/70 sm:gap-x-3 sm:text-lg" aria-label="Ruta de navegación">
           <Link href="/" className="underline underline-offset-2 hover:text-bosque">Inicio</Link>
           <span>/</span>
           <Link href={`/categoria/${category.slug}`} className="underline underline-offset-2 hover:text-bosque">{category.name}</Link>
@@ -59,22 +59,29 @@ async function ProductContent({ params }: { params: PageProps<"/producto/[id]">[
           <span className="text-tinta underline underline-offset-2">{product.name}</span>
         </nav>
 
-        <div className="mt-8 grid gap-10 lg:grid-cols-[1fr_minmax(380px,520px)] lg:gap-12">
-          {/* Columna izquierda */}
-          <div className="min-w-0">
-            <div className="mx-auto max-w-3xl">
-              <ProductGallery product={product} />
-            </div>
+        {/*
+          Móvil (una columna, orden del DOM): foto → compra → información → opiniones.
+          Escritorio: foto, información y opiniones a la izquierda; la caja de compra
+          fija a la derecha. La última fila es 1fr para que la altura de la caja de
+          compra no abra huecos entre los bloques de la izquierda.
+        */}
+        <div className="mt-5 grid sm:mt-8 lg:grid-cols-[1fr_minmax(380px,520px)] lg:grid-rows-[auto_auto_1fr] lg:gap-x-12">
+          <div className="mx-auto w-full min-w-0 max-w-3xl lg:col-start-1 lg:row-start-1">
+            <ProductGallery product={product} />
+          </div>
+
+          <aside className="mt-6 lg:sticky lg:top-40 lg:col-start-2 lg:row-span-3 lg:row-start-1 lg:mt-0 lg:self-start">
+            <BuyBox product={product} suggestion={suggestion} />
+          </aside>
+
+          <div className="min-w-0 lg:col-start-1 lg:row-start-2">
             <ProductInfo product={product} />
           </div>
 
-          {/* Columna derecha: caja de compra */}
-          <aside className="lg:sticky lg:top-40 lg:self-start">
-            <BuyBox product={product} suggestion={suggestion} />
-          </aside>
+          <ProductReviews product={product} className="mt-12 min-w-0 lg:col-start-1 lg:row-start-3 lg:mt-16 lg:self-start" />
         </div>
 
-        <ProductCarousel title="Productos similares que te pueden gustar" items={similar} />
+        <ProductCarousel title="Productos similares que te pueden gustar" subtitle={`Más opciones de ${category.name}`} href={`/categoria/${category.slug}`} items={similar} />
       </div>
     </div>
   );

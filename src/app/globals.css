@@ -17,10 +17,39 @@
   --font-sans: var(--font-body);
   --font-display: var(--font-heading);
 
-  --animate-pop: pop 0.3s ease-out;
-  --animate-slide-up: slide-up 0.25s ease-out;
-  --animate-slide-in-card: slide-in-card 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+  /* Movimiento premium: una sola curva (desacelera suave, sin rebote) para todo el sitio */
+  --ease-premium: cubic-bezier(0.22, 1, 0.36, 1);
+  --default-transition-duration: 240ms;
+  --default-transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  --animate-pop-in: pop-in 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-fade-in: fade-in 300ms cubic-bezier(0.22, 1, 0.36, 1) both;
 
+  --animate-pop: pop 0.3s ease-out;
+  --animate-slide-up: slide-up 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+  --animate-slide-in-card: slide-in-card 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+  --animate-stepper-in: stepper-in 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+  --animate-cart-bump: cart-bump 0.5s cubic-bezier(0.3, 0.7, 0.4, 1);
+
+  @keyframes stepper-in {
+    from { transform: scale(0.92); opacity: 0.6; }
+    to { transform: scale(1); opacity: 1; }
+  }
+  @keyframes cart-bump {
+    0% { transform: scale(1) rotate(0); }
+    30% { transform: scale(1.22) rotate(-8deg); }
+    55% { transform: scale(0.94) rotate(4deg); }
+    80% { transform: scale(1.05) rotate(-1deg); }
+    100% { transform: scale(1) rotate(0); }
+  }
+
+  @keyframes pop-in {
+    from { opacity: 0; transform: translateY(-6px) scale(0.98); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  @keyframes fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
   @keyframes pop {
     0% { transform: scale(0.6); }
     60% { transform: scale(1.2); }
@@ -65,12 +94,147 @@ body {
 /* Aparición sutil al hacer scroll (ver components/Reveal.tsx) */
 [data-reveal] {
   transition:
-    opacity 0.7s ease-out,
-    transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+    opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
   transition-delay: var(--reveal-delay, 0ms);
 }
 [data-reveal="hidden"] {
   opacity: 0;
   transform: translateY(28px);
   transition: none;
+}
+
+/*
+  ⚠️ Turbopack (next dev) descarta TODO este archivo, sin mostrar error, si encuentra
+  sintaxis que no entiende. Ya pasó con ::view-transition-old(.clase) y con
+  color-mix(..., var(--x) ...). Después de editar, verificar que el cambio aparezca
+  en el CSS que sirve el servidor.
+*/
+/* ---------- Transición entre páginas (ver PageTransition) ---------- */
+/* El resto de la pantalla (header, footer) no se anima: solo cambia el contenido */
+::view-transition-old(root) { display: none; }
+::view-transition-new(root) { animation: none; }
+/* Los clics durante la animación llegan a la página */
+::view-transition { pointer-events: none; }
+
+/* La página tiene el nombre fijo "page" (no se usa ::view-transition-old(.clase):
+   el compilador de CSS de Turbopack no lo acepta y descarta todo el archivo) */
+::view-transition-group(page) {
+  animation: none;
+}
+::view-transition-old(page) {
+  animation: page-fade-out 160ms ease-in both;
+}
+::view-transition-new(page) {
+  animation: page-fade-in 420ms cubic-bezier(0.22, 1, 0.36, 1) 150ms both;
+}
+@keyframes page-fade-out {
+  to { opacity: 0; }
+}
+@keyframes page-fade-in {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(*),
+  ::view-transition-new(*),
+  ::view-transition-group(*) {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
+  }
+}
+
+/* ---------- Sensación premium y fluida ---------- */
+@layer base {
+  /* Scroll suave en anclas (Next lo desactiva al navegar: data-scroll-behavior en <html>) */
+  html {
+    scroll-behavior: smooth;
+  }
+  /* Sin el recuadro gris al tocar en el celular: cada control tiene su propia respuesta */
+  a,
+  button,
+  summary,
+  label {
+    -webkit-tap-highlight-color: transparent;
+  }
+  /* Respuesta táctil: los botones se hunden levemente al presionarlos */
+  button,
+  summary {
+    transition-property: scale, color, background-color, border-color, box-shadow, opacity, transform, translate;
+  }
+  button:not(:disabled):active {
+    scale: 0.97;
+  }
+  /* Foco visible con teclado, suave y con el color de la marca */
+  :focus-visible {
+    outline: 2px solid var(--color-copihue);
+    outline-offset: 2px;
+    transition: outline-offset 160ms var(--ease-premium);
+  }
+}
+
+/* Desplegables <details> (footer en móvil): abren y cierran con altura animada
+   donde el navegador lo soporta; en el resto, se abren al instante como antes */
+@supports (interpolate-size: allow-keywords) {
+  :root {
+    interpolate-size: allow-keywords;
+  }
+  details::details-content {
+    block-size: 0;
+    overflow: hidden;
+    transition:
+      block-size 380ms var(--ease-premium),
+      content-visibility 380ms allow-discrete;
+  }
+  details[open]::details-content {
+    block-size: auto;
+  }
+}
+
+/* ---------- Mientras carga la página nueva (ver NavigationFeedback) ---------- */
+main {
+  transition: opacity 260ms var(--ease-premium);
+}
+html[data-navigating="loading"] main {
+  opacity: 0.35;
+  pointer-events: none;
+}
+.nav-progress {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 90;
+  height: 3px;
+  background: linear-gradient(90deg, var(--color-sol), var(--color-copihue));
+  box-shadow: 0 0 10px rgb(240 106 12 / 0.6);
+  transform-origin: left;
+  transform: scaleX(0);
+  opacity: 0;
+  pointer-events: none;
+}
+/* Avanza rápido al principio y cada vez más lento, como una carga real */
+html[data-navigating="loading"] .nav-progress {
+  opacity: 1;
+  transform: scaleX(0.85);
+  transition:
+    transform 2.4s cubic-bezier(0.1, 0.65, 0.2, 1),
+    opacity 120ms linear;
+}
+html[data-navigating="done"] .nav-progress {
+  opacity: 0;
+  transform: scaleX(1);
+  transition:
+    transform 220ms var(--ease-premium),
+    opacity 300ms ease 160ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }

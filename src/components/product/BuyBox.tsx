@@ -25,7 +25,7 @@ export function BuyBox({ product, suggestion }: { product: Product; suggestion?:
   const igPost = instagramPost(product.id);
 
   return (
-    <div className="rounded-2xl border border-linea bg-white p-7">
+    <div className="rounded-2xl border border-linea bg-white p-5 sm:p-7">
       {(off > 0 || product.local) && (
         <div className="flex flex-wrap items-center gap-3">
           {off > 0 && (
@@ -54,10 +54,10 @@ export function BuyBox({ product, suggestion }: { product: Product; suggestion?:
       <Link href={`/categoria/${product.category}`} className="mt-5 block w-fit text-lg text-tinta/80 underline underline-offset-2 hover:text-bosque">
         {product.brand}
       </Link>
-      <h1 className="mt-2 text-3xl font-bold leading-tight text-tinta">
+      <h1 className="mt-2 text-2xl font-bold leading-tight text-tinta sm:text-3xl">
         {product.name} {product.unit}
       </h1>
-      <p className={`mt-4 text-5xl font-bold tracking-tight ${product.oldPrice ? "text-oferta" : "text-tinta"}`}>{formatCLP(product.price)}</p>
+      <p className={`mt-3 text-4xl font-bold tracking-tight sm:mt-4 sm:text-5xl ${product.oldPrice ? "text-oferta" : "text-tinta"}`}>{formatCLP(product.price)}</p>
       {perUnit && <p className="mt-3 text-lg text-tinta/80">{perUnit.replace(" x ", "/").replace("/kg", "/Kilo").replace("/lt", "/Litro").replace("/un", "/Unidad")}</p>}
 
       <div className="mt-5 flex w-fit items-center gap-4 rounded-xl border-2 border-dashed border-copihue/60 bg-sol/25 px-4 py-3">
@@ -68,7 +68,7 @@ export function BuyBox({ product, suggestion }: { product: Product; suggestion?:
         </span>
       </div>
 
-      <div className="mt-6 max-w-xs">
+      <div className="mt-6 sm:max-w-xs">
         <AddToCart id={product.id} size="lg" label="Agregar al carro" />
       </div>
       <ShareButtons product={product} />

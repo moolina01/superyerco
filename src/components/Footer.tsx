@@ -117,29 +117,49 @@ function PaymentMethods() {
   );
 }
 
+/** Sección desplegable del footer en móvil (sin JavaScript: <details>). */
+function FooterAccordion({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <details className="group border-b border-crema/15">
+      <summary className="flex cursor-pointer list-none items-center justify-between py-5 text-xl font-bold text-white [&::-webkit-details-marker]:hidden">
+        {title}
+        <svg viewBox="0 0 24 24" className="h-6 w-6 shrink-0 transition-transform duration-300 group-open:rotate-45" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden>
+          <path d="M12 5v14M5 12h14" />
+        </svg>
+      </summary>
+      <ul className="space-y-4 pb-6">{children}</ul>
+    </details>
+  );
+}
+
 export function Footer() {
   return (
-    <footer className="mt-32 bg-[#06331a] text-crema/80">
-      {/* Tarjeta de ayuda flotante */}
+    <footer className="mt-12 bg-[#06331a] text-crema/80 sm:mt-32">
+      {/* Ayuda: en móvil, lista a todo el ancho; desde tablet, tarjeta flotante */}
       <div className="shell">
-        <div className="relative -top-16 -mb-6 grid grid-cols-2 overflow-hidden rounded-3xl bg-musgo text-tinta shadow-xl lg:grid-cols-4">
+        <div className="relative -mx-4 overflow-hidden bg-musgo text-tinta sm:-top-16 sm:mx-0 sm:-mb-6 sm:grid sm:grid-cols-2 sm:rounded-3xl sm:shadow-xl lg:grid-cols-4">
           {help.map((h, i) => (
             <a
               key={h.title}
               href={h.href}
               {...(h.href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-              className={`flex flex-col items-center border-tinta/10 px-4 py-7 text-center transition hover:bg-white ${i % 2 === 1 ? "border-l" : ""} ${i === 2 ? "lg:border-l" : ""} ${i > 1 ? "border-t lg:border-t-0" : ""}`}
+              className={`flex items-center gap-4 border-b border-tinta/10 px-5 py-6 text-left transition last:border-b-0 hover:bg-white active:bg-white sm:flex-col sm:gap-0 sm:border-b-0 sm:px-4 sm:py-7 sm:text-center ${i % 2 === 1 ? "sm:border-l" : ""} ${i === 2 ? "lg:border-l" : ""} ${i > 1 ? "sm:border-t lg:border-t-0" : ""}`}
             >
-              <span className="text-bosque">{h.icon}</span>
-              <span className="mt-3 text-lg font-bold">{h.title}</span>
-              <span className="text-tinta/70">{h.text}</span>
+              <span className="shrink-0 text-bosque">{h.icon}</span>
+              <span className="flex min-w-0 flex-1 flex-col sm:mt-3 sm:items-center">
+                <span className="text-lg font-bold leading-snug">{h.title}</span>
+                <span className="text-tinta/70">{h.text}</span>
+              </span>
+              <svg viewBox="0 0 24 24" className="h-5 w-5 shrink-0 text-bosque/60 sm:hidden" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                <path d="M9 6l6 6-6 6" />
+              </svg>
             </a>
           ))}
         </div>
       </div>
 
       {/* Marca */}
-      <div className="shell flex flex-col gap-4 border-b border-crema/10 pb-10 md:flex-row md:items-center md:justify-between">
+      <div className="shell flex flex-col gap-4 border-b border-crema/10 pb-10 pt-10 sm:pt-0 md:flex-row md:items-center md:justify-between">
         <Link href="/" aria-label="Yerko Mayorista, inicio">
           <Logo tagline />
         </Link>
@@ -148,8 +168,35 @@ export function Footer() {
         </p>
       </div>
 
-      <div className="shell mt-12 grid gap-12 pb-14 lg:grid-cols-[1fr_320px] lg:gap-0">
-        <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.2fr_1fr_1fr_1fr] lg:pr-12">
+      <div className="shell mt-4 grid gap-12 pb-14 sm:mt-12 lg:grid-cols-[1fr_320px] lg:gap-0">
+        {/* Móvil: secciones desplegables */}
+        <div className="sm:hidden">
+          <FooterAccordion title="Categorías">
+            <li>
+              <Link href="/ofertas" className="flex items-center gap-3 font-semibold text-sol">
+                <CategoryIcon slug="ofertas" className="h-6 w-6 shrink-0" /> Ofertas
+              </Link>
+            </li>
+            {categories.map((c) => (
+              <li key={c.slug}>
+                <Link href={`/categoria/${c.slug}`} className="flex items-center gap-3">
+                  <CategoryIcon slug={c.slug} className="h-6 w-6 shrink-0 text-crema/60" /> {c.name}
+                </Link>
+              </li>
+            ))}
+          </FooterAccordion>
+          {columns.map((col) => (
+            <FooterAccordion key={col.title} title={col.title}>
+              {col.links.map((l) => (
+                <li key={l}>
+                  <a href="#">{l}</a>
+                </li>
+              ))}
+            </FooterAccordion>
+          ))}
+        </div>
+
+        <div className="hidden gap-10 sm:grid sm:grid-cols-2 lg:grid-cols-[1.2fr_1fr_1fr_1fr] lg:pr-12">
           {/* Categorías: columna destacada */}
           <div>
             <p className="text-xl font-bold text-white">Categorías</p>

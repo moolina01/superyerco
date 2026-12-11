@@ -8,6 +8,8 @@ import { WhatsAppButton } from "@/components/WhatsAppButton";
 import { WelcomeCoupon } from "@/components/Coupon";
 import { SiteChrome } from "@/components/SiteChrome";
 import { SocialBand } from "@/components/SocialBand";
+import { PageTransition } from "@/components/PageTransition";
+import { NavigationFeedback } from "@/components/NavigationFeedback";
 import "./globals.css";
 
 const body = DM_Sans({ variable: "--font-body", subsets: ["latin"] });
@@ -20,18 +22,21 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="es-CL" className={`${body.variable} ${heading.variable} h-full antialiased`}>
+    <html lang="es-CL" data-scroll-behavior="smooth" className={`${body.variable} ${heading.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col font-sans">
         <CartProvider>
           <SiteChrome>
             <Header />
           </SiteChrome>
-          <main className="flex-1">{children}</main>
+          <main className="flex-1">
+            <PageTransition>{children}</PageTransition>
+          </main>
           <SiteChrome>
             <SocialBand />
             <Footer />
             <WhatsAppButton />
           </SiteChrome>
+          <NavigationFeedback />
           <CartDrawer />
           <WelcomeCoupon />
         </CartProvider>

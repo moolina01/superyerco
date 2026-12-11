@@ -8,26 +8,10 @@ import { WeeklyTop } from "@/components/WeeklyTop";
 import { BentoBanners } from "@/components/BentoBanners";
 import { Reveal } from "@/components/Reveal";
 import { KitStrip } from "@/components/kits/KitStrip";
+import { bestSellers } from "@/lib/collections";
 
 export default function Home() {
-  const bestSellers = [
-    "soprole-mantequilla-con-sal",
-    "kunstmann-cerveza-torobayo",
-    "colun-yoghurt-batido-natural",
-    "ideal-pan-blanco-de-molde",
-    "aqua-filete-de-salmon-atlantico",
-    "nescafe-cafe-instantaneo-tradicion",
-    "costa-galletas-frac-clasica",
-    "frutillar-queso-mantecoso-laminado",
-    "belmont-aceite-vegetal",
-    "mckay-galletas-niza",
-  ]
-    .map((id) => products.find((p) => p.id === id))
-    .filter((p) => p !== undefined);
-  // Completa con el resto del catálogo para que roten más productos
-  bestSellers.push(
-    ...products.filter((p) => p.image && !bestSellers.includes(p)),
-  );
+  const topSellers = bestSellers();
   const offers = products.filter((p) => p.oldPrice);
   const local = products.filter((p) => p.local);
 
@@ -80,16 +64,16 @@ export default function Home() {
         <BentoBanners />
       </Reveal>
       <Reveal>
-        <ProductCarousel title="Lo más vendidos" items={bestSellers} />
+        <ProductCarousel title="Los más vendidos" subtitle="Los favoritos de nuestros clientes" href="/coleccion/mas-vendidos" items={topSellers} />
       </Reveal>
       <Reveal>
-        <ProductCarousel title="Ofertas de la semana" items={offers} />
+        <ProductCarousel title="Ofertas de la semana" subtitle="Descuentos que se renuevan cada semana" href="/ofertas" items={offers} />
       </Reveal>
       <Reveal stagger=":scope > section > *">
         <ServiceBanners />
       </Reveal>
       <Reveal>
-        <ProductCarousel title="Hecho en Chile" items={local} />
+        <ProductCarousel title="Hecho en Chile" subtitle="Productos y marcas nacionales" href="/coleccion/hecho-en-chile" items={local} />
       </Reveal>
       <Reveal stagger=":scope > section > div:last-child > *">
         <KitStrip />

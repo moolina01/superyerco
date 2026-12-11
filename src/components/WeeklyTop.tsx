@@ -21,7 +21,8 @@ export function WeeklyTop() {
     <ProductCarousel
       key={cat}
       title="Lo más comprado de la semana"
-      subtitle="Ranking según las compras en todas nuestras sucursales · se actualiza cada lunes"
+      subtitle="El ranking de nuestras sucursales, cada lunes"
+      href={cat === "todos" ? "/coleccion/lo-mas-comprado" : `/categoria/${cat}`}
       items={items}
       ranked
       note={(p) => `${fmt.format(weeklyPurchases(p))} compras`}

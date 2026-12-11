@@ -20,10 +20,10 @@ export function CartDrawer() {
       )}
       <div
         onClick={() => setOpen(false)}
-        className={`fixed inset-0 z-50 bg-tinta/40 transition-opacity ${open ? "opacity-100" : "pointer-events-none opacity-0"}`}
+        className={`fixed inset-0 z-50 bg-tinta/40 backdrop-blur-[2px] transition-opacity duration-500 ${open ? "opacity-100" : "pointer-events-none opacity-0"}`}
       />
       <aside
-        className={`fixed right-0 top-0 z-50 flex h-full w-full max-w-md flex-col bg-crema shadow-2xl transition-transform duration-300 ${open ? "translate-x-0" : "translate-x-full"}`}
+        className={`fixed right-0 top-0 z-50 flex h-full w-full max-w-md flex-col bg-crema shadow-2xl transition-transform duration-500 ease-premium ${open ? "translate-x-0" : "translate-x-full"}`}
         aria-hidden={!open}
       >
         <div className="flex items-center justify-between border-b border-linea p-5">
@@ -49,10 +49,10 @@ export function CartDrawer() {
                 )}
               </p>
               <div className="mt-2 h-2 overflow-hidden rounded-full bg-linea">
-                <div className="h-full rounded-full bg-bosque transition-all duration-500" style={{ width: `${progress}%` }} />
+                <div className="h-full rounded-full bg-bosque transition-all duration-700 ease-premium" style={{ width: `${progress}%` }} />
               </div>
             </div>
-            <ul className="flex-1 divide-y divide-linea overflow-y-auto px-5">
+            <ul className="flex-1 divide-y divide-linea overflow-y-auto overscroll-contain px-5">
               {lines.map(({ product: p, qty }) => (
                 <li key={p.id} className="flex gap-3 py-4">
                   <ProductTile product={p} className="h-16 w-16 shrink-0 text-3xl" />

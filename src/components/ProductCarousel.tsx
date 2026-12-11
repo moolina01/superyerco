@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
 import type { Product } from "@/lib/data";
 import { ProductCard } from "./ProductCard";
 
@@ -34,6 +35,8 @@ type Props = {
   note?: (p: Product) => string;
   /** Contenido bajo el título (p. ej. filtros). */
   toolbar?: React.ReactNode;
+  /** Colección completa: muestra "Ver más" junto al título. */
+  href?: string;
 };
 
 /**
@@ -41,7 +44,7 @@ type Props = {
  * Se pausa al tocarlo o navegarlo con teclado, fuera de pantalla, con la
  * pestaña oculta y cuando el sistema pide reducir el movimiento.
  */
-export function ProductCarousel({ title, subtitle, items: initial, ranked, note, toolbar }: Props) {
+export function ProductCarousel({ title, subtitle, items: initial, ranked, note, toolbar, href }: Props) {
   const [items, setItems] = useState(initial);
   const [offset, setOffset] = useState(0);
   const [animate, setAnimate] = useState(false);
@@ -146,7 +149,21 @@ export function ProductCarousel({ title, subtitle, items: initial, ranked, note,
       onBlur={() => setPaused(false)}
       aria-roledescription="carrusel"
     >
-      <h2 className="text-2xl font-bold text-tinta lg:text-3xl">{title}</h2>
+      <div className="flex items-start justify-between gap-4">
+        <h2 className="text-2xl font-bold text-tinta lg:text-3xl">{title}</h2>
+        {href && (
+          <Link
+            href={href}
+            aria-label={`Ver más: ${title}`}
+            className="group mt-1 flex shrink-0 items-center gap-1 whitespace-nowrap font-semibold text-bosque underline underline-offset-4 hover:text-copihue lg:mt-1.5 lg:text-lg"
+          >
+            Ver más
+            <svg viewBox="0 0 24 24" className="h-4 w-4 transition-transform group-hover:translate-x-0.5" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+              <path d="M9 6l6 6-6 6" />
+            </svg>
+          </Link>
+        )}
+      </div>
       {subtitle && <p className="mt-1 text-tinta/60">{subtitle}</p>}
       {toolbar && <div className="mt-5">{toolbar}</div>}
 
@@ -184,7 +201,7 @@ export function ProductCarousel({ title, subtitle, items: initial, ranked, note,
         >
           <div
             ref={trackRef}
-            className="flex gap-3 sm:gap-5 lg:gap-7"
+            className="flex gap-4 sm:gap-5 lg:gap-7"
             style={
               desktop
                 ? { transform: `translateX(${offset}px)`, transition: animate ? `transform ${DURATION}ms ${EASE}` : "none" }
@@ -194,7 +211,7 @@ export function ProductCarousel({ title, subtitle, items: initial, ranked, note,
             {items.map((p) => (
               <div
                 key={p.id}
-                className="w-[38%] shrink-0 snap-start sm:w-[27%] lg:w-[calc(20%-22px)] xl:w-[calc(16.666%-24px)]"
+                className="w-[46%] shrink-0 snap-start sm:w-[30%] lg:w-[calc(20%-22px)] xl:w-[calc(16.666%-24px)]"
                 style={{
                   opacity: leaving === p.id ? 0 : 1,
                   transition: `opacity ${DURATION}ms ${EASE}`,

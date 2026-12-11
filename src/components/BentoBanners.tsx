@@ -14,7 +14,7 @@ function Photo({ code, alt, className = "" }: { code: string; alt: string; class
 }
 
 const Cta = ({ children, className }: { children: React.ReactNode; className: string }) => (
-  <span className={`mt-auto w-fit rounded-full px-3 py-1.5 text-xs font-bold md:px-5 md:py-2.5 md:text-sm transition group-hover:scale-105 ${className}`}>{children} →</span>
+  <span className={`w-fit rounded-full px-3 py-1.5 text-xs font-bold md:px-5 md:py-2.5 md:text-sm transition group-hover:scale-105 ${className}`}>{children} →</span>
 );
 
 export function BentoBanners() {
@@ -46,29 +46,29 @@ export function BentoBanners() {
       {/* Cuadrado superior */}
       <Link
         href="/kits/completada"
-        className="group relative flex aspect-square flex-col overflow-hidden rounded-2xl bg-[#3b2414] p-4 md:rounded-3xl md:p-7 text-[#f6d28b] transition hover:shadow-xl md:aspect-auto"
+        className="group relative flex aspect-[3/4] flex-col overflow-hidden rounded-2xl bg-[#3b2414] p-4 sm:aspect-square md:rounded-3xl md:p-7 text-[#f6d28b] transition hover:shadow-xl md:aspect-auto"
       >
         <p className="text-[9px] font-semibold uppercase tracking-[0.2em] text-[#f2a93b] md:text-xs md:tracking-[0.25em]">Kit listo · para 10</p>
         <p className="mt-1.5 text-lg font-black leading-none md:mt-2 md:text-3xl">Kit Completada</p>
         <p className="mt-1.5 text-xl font-black leading-none text-white md:mt-2 md:text-4xl">{kitPrice("completada")}</p>
-        <Cta className="relative z-10 bg-[#f2a93b] text-[#3b2414]">Ver el kit</Cta>
-        <p className="relative z-10 mt-2 max-w-[60%] text-[7px] md:mt-3 md:max-w-[55%] md:text-[10px] font-semibold uppercase leading-snug tracking-wide text-[#f6d28b]/70">
+        <Cta className="relative z-10 mt-3 bg-[#f2a93b] text-[#3b2414] md:mt-auto">Ver el kit</Cta>
+        <p className="absolute inset-x-0 bottom-0 z-20 bg-[#2a190d]/90 px-3 py-1.5 text-[8px] font-semibold uppercase leading-tight tracking-wide text-[#f6d28b]/85 md:relative md:inset-auto md:z-10 md:mt-3 md:max-w-[55%] md:bg-transparent md:p-0 md:text-[10px] md:leading-snug md:text-[#f6d28b]/70">
           Advertencia: el consumo nocivo de alcohol daña tu salud
         </p>
-        <Photo code="7803403004018" alt="Pan de completo Ideal" className="absolute -bottom-5 right-12 h-16 w-16 -rotate-6 group-hover:-rotate-3 md:-bottom-6 md:right-28 md:h-28 md:w-28" />
-        <Photo code="7802100020130" alt="Cerveza Escudo" className="absolute -bottom-4 right-2 h-24 w-16 rotate-6 group-hover:rotate-3 md:-bottom-6 md:right-5 md:h-40 md:w-28" />
+        <Photo code="7803403004018" alt="Pan de completo Ideal" className="absolute bottom-8 right-12 h-16 w-16 -rotate-6 group-hover:-rotate-3 md:-bottom-6 md:right-28 md:h-28 md:w-28" />
+        <Photo code="7802100020130" alt="Cerveza Escudo" className="absolute bottom-6 right-2 h-24 w-16 rotate-6 group-hover:rotate-3 md:-bottom-6 md:right-5 md:h-40 md:w-28" />
       </Link>
 
       {/* Cuadrado inferior */}
       <Link
         href="/kits/once"
-        className="group relative flex aspect-square flex-col overflow-hidden rounded-2xl bg-sol p-4 md:rounded-3xl md:p-7 text-tinta transition hover:shadow-xl md:aspect-auto"
+        className="group relative flex aspect-[3/4] flex-col overflow-hidden rounded-2xl bg-sol p-4 sm:aspect-square md:rounded-3xl md:p-7 text-tinta transition hover:shadow-xl md:aspect-auto"
       >
         <p className="text-[9px] font-semibold uppercase tracking-[0.2em] text-bosque md:text-xs md:tracking-[0.25em]">Kit listo · para 6</p>
         <p className="mt-1.5 text-lg font-black leading-none md:mt-2 md:text-3xl">Kit Once</p>
         <p className="mt-1.5 text-2xl font-black leading-none text-copihue md:mt-2 md:text-4xl">{kitPrice("once")}</p>
-        <p className="mt-1 max-w-[60%] text-[11px] leading-tight text-tinta/70 md:max-w-[50%] md:text-sm">pan, mantequilla, jamón, queso y té</p>
-        <Cta className="relative z-10 bg-bosque text-crema">Ver el kit</Cta>
+        <p className="mt-1 hidden max-w-[50%] text-sm leading-tight text-tinta/70 md:block">pan, mantequilla, jamón, queso y té</p>
+        <Cta className="relative z-10 mt-3 bg-bosque text-crema md:mt-auto">Ver el kit</Cta>
         <Photo code="7803403003271" alt="Pan de molde Ideal" className="absolute -bottom-6 right-14 h-20 w-14 -rotate-6 group-hover:-rotate-3 md:-bottom-8 md:right-28 md:h-36 md:w-24" />
         <Photo code="7802900121013" alt="Mantequilla Soprole" className="absolute bottom-2 right-2 h-14 w-16 rotate-6 group-hover:rotate-3 md:bottom-3 md:right-3 md:h-24 md:w-28" />
       </Link>

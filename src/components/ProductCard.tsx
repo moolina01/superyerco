@@ -29,7 +29,7 @@ export function ProductCard({ product, rank, note, badge = false }: { product: P
   const seenOnIg = !!instagramPost(product.id);
 
   return (
-    <article className="flex h-full flex-col rounded-2xl bg-white p-2.5 ring-1 ring-linea transition hover:shadow-lg hover:ring-tinta/15 sm:p-4">
+    <article className="flex h-full flex-col rounded-2xl bg-white p-2.5 ring-1 ring-linea transition duration-500 hover:shadow-xl hover:shadow-tinta/5 hover:ring-tinta/15 sm:p-4">
       {badge && (product.oldPrice || product.local) && (
         <p
           className={`mb-3 w-fit rounded-full px-3 text-xs font-bold leading-6 sm:text-sm ${
@@ -62,7 +62,7 @@ export function ProductCard({ product, rank, note, badge = false }: { product: P
               alt={`${product.name} ${product.brand}`}
               fill
               sizes="(max-width: 640px) 40vw, 260px"
-              className="object-contain transition duration-300 group-hover:scale-105"
+              className="object-contain transition duration-700 ease-premium group-hover:scale-105"
             />
           ) : (
             <span className="grid h-full place-items-center text-5xl sm:text-7xl">{product.emoji}</span>

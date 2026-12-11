@@ -181,7 +181,7 @@ function SearchBox() {
           aria-autocomplete="list"
           autoComplete="off"
           enterKeyHint="search"
-          className="h-12 w-full rounded-full bg-white pl-6 pr-24 text-base text-tinta shadow-sm outline-none ring-1 ring-tinta/10 placeholder:text-tinta/50 focus:ring-4 focus:ring-copihue/30 lg:h-[52px]"
+          className={`h-12 w-full rounded-full bg-white pl-4 ${q ? "pr-24" : "pr-11"} text-base text-tinta shadow-sm outline-none ring-1 ring-tinta/10 placeholder:text-sm placeholder:text-tinta/50 focus:ring-4 focus:ring-copihue/30 lg:h-[52px] lg:pl-6 lg:placeholder:text-base`}
         />
         {q && (
           <button
@@ -212,7 +212,7 @@ function SearchBox() {
         <div
           id="sugerencias-busqueda"
           style={{ "--dd-top": `${dropTop}px` } as React.CSSProperties}
-          className="fixed inset-x-3 top-[var(--dd-top)] z-50 max-h-[75vh] overflow-y-auto rounded-2xl border border-linea bg-white text-tinta shadow-xl lg:absolute lg:inset-x-0 lg:top-full lg:mt-2"
+          className="animate-pop-in fixed inset-x-3 top-[var(--dd-top)] z-50 max-h-[75vh] origin-top overflow-y-auto overscroll-contain rounded-2xl border border-linea bg-white text-tinta shadow-xl lg:absolute lg:inset-x-0 lg:top-full lg:mt-2"
         >
           {fuzzy && (
             <p className="px-5 pt-4 text-sm text-tinta/60">
@@ -315,7 +315,7 @@ function DeliveryPicker({ bar = false }: { bar?: boolean }) {
       </button>
 
       {open && (
-        <div className="absolute left-0 top-full z-50 mt-2 w-full max-w-80 rounded-2xl lg:w-80 bg-white p-4 text-tinta shadow-xl">
+        <div className={`animate-pop-in absolute top-full z-50 mt-2 origin-top rounded-2xl bg-white p-4 text-tinta shadow-xl ${bar ? "inset-x-0 mx-auto w-full max-w-md" : "left-0 w-80"}`}>
           <p className="text-sm font-semibold">Tipo de entrega</p>
           <div className="mt-2 grid grid-cols-2 gap-2">
             {(["despacho", "retiro"] as const).map((d) => (
@@ -386,8 +386,8 @@ function CategoriesMenu({ onMobile }: { onMobile: () => void }) {
 
       {open && (
         <>
-          <div className="fixed inset-x-0 bottom-0 top-[var(--header-h,0px)] -z-10 bg-tinta/30" onClick={close} aria-hidden />
-          <div className="absolute inset-x-4 top-full z-50 mt-1 flex max-h-[75vh] overflow-hidden rounded-3xl bg-white shadow-2xl ring-1 ring-linea lg:inset-x-8">
+          <div className="animate-fade-in fixed inset-x-0 bottom-0 top-[var(--header-h,0px)] -z-10 bg-tinta/30 backdrop-blur-[2px]" onClick={close} aria-hidden />
+          <div className="animate-pop-in absolute inset-x-4 top-full z-50 mt-1 flex max-h-[75vh] origin-top overflow-hidden rounded-3xl bg-white shadow-2xl ring-1 ring-linea lg:inset-x-8">
             {/* Columna de categorías */}
             <ul className="w-full shrink-0 overflow-y-auto border-r border-linea py-3 lg:w-80">
               <li>
@@ -488,13 +488,20 @@ export function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
   const openMenu = useCallback(() => setMenuOpen(true), []);
   const closeMenu = useCallback(() => setMenuOpen(false), []);
+  // Rebote del carro cuando le llega un producto "volando" (ver flyToCart)
+  const [bump, setBump] = useState(0);
+  useEffect(() => {
+    const onLand = () => setBump((n) => n + 1);
+    window.addEventListener("cart:land", onLand);
+    return () => window.removeEventListener("cart:land", onLand);
+  }, []);
 
   return (
     <header className="sticky top-0 z-[45] shadow-sm">
       <MobileMenu open={menuOpen} onClose={closeMenu} />
       {/* Barra principal */}
       <div className="bg-sol text-tinta">
-        <div className="shell flex items-center gap-3 py-2.5 sm:gap-5">
+        <div className="shell flex items-center gap-2 py-2.5 sm:gap-5">
           {/* Menú (solo móvil): abre las categorías */}
           <button
             onClick={() => setMenuOpen(true)}
@@ -542,7 +549,7 @@ export function Header() {
             </button>
 
             <button onClick={() => setOpen(true)} className="relative flex flex-col items-center" aria-label={`Abrir carro, ${count} productos`}>
-              <span className="relative">
+              <span key={`bump-${bump}`} data-cart-target className={`relative ${bump ? "animate-cart-bump" : ""}`}>
                 <svg viewBox="0 0 24 24" className="h-7 w-7" fill="none" stroke="currentColor" strokeWidth="1.8">
                   <path d="M3 4h2l2.2 10.5a1.5 1.5 0 001.5 1.2h8.6a1.5 1.5 0 001.5-1.2L20.5 7H6.2" strokeLinecap="round" strokeLinejoin="round" />
                   <circle cx="9.5" cy="19.5" r="1.4" />

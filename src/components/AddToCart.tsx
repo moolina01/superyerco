@@ -2,6 +2,7 @@
 
 import { formatCLP, getProduct, wholesale } from "@/lib/data";
 import { useCart } from "./CartProvider";
+import { flyToCart } from "@/lib/flyToCart";
 
 export function AddToCart({
   id,
@@ -19,7 +20,10 @@ export function AddToCart({
   if (qty === 0) {
     return (
       <button
-        onClick={() => add(id)}
+        onClick={(e) => {
+          flyToCart(e.currentTarget, id);
+          add(id);
+        }}
         className={`${h} w-full rounded-full bg-copihue font-semibold text-white transition hover:bg-copihue-dark active:scale-[0.98]`}
       >
         {label}
@@ -31,7 +35,7 @@ export function AddToCart({
   const icon = size === "lg" ? "h-6 w-6" : "h-5 w-5 sm:h-6 sm:w-6";
 
   return (
-    <div className={`${h} flex w-full items-center justify-between rounded-full bg-copihue px-1 text-white shadow-sm`}>
+    <div className={`${h} animate-stepper-in flex w-full items-center justify-between rounded-full bg-copihue px-1 text-white shadow-sm`}>
       <button
         onClick={() => setQty(id, qty - 1)}
         aria-label={qty === 1 ? "Quitar del carro" : "Quitar uno"}
@@ -45,7 +49,10 @@ export function AddToCart({
         {qty}
       </span>
       <button
-        onClick={() => setQty(id, qty + 1)}
+        onClick={(e) => {
+          flyToCart(e.currentTarget, id);
+          setQty(id, qty + 1);
+        }}
         aria-label="Agregar uno"
         className={`${btn} grid shrink-0 place-items-center rounded-full bg-copihue-dark transition hover:brightness-110 active:scale-90`}
       >
@@ -82,7 +89,10 @@ export function WholesaleChip({ id, className = "" }: { id: string; className?: 
 
   return (
     <button
-      onClick={() => add(id, missing)}
+      onClick={(e) => {
+        flyToCart(e.currentTarget, id);
+        add(id, missing);
+      }}
       title={`Agregar ${missing} ${missing === 1 ? "unidad" : "unidades"} y pagar ${formatCLP(w.price)} c/u`}
       className={`group flex w-fit items-center gap-1.5 whitespace-nowrap rounded-md bg-sol/15 px-1.5 py-0.5 text-left text-[11px] font-semibold leading-tight text-tinta ring-1 ring-sol transition hover:bg-sol/35 active:scale-[0.97] sm:px-2 sm:text-sm ${className}`}
     >

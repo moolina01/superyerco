@@ -42,12 +42,12 @@ export function MobileMenu({ open, onClose }: { open: boolean; onClose: () => vo
     <div className={`fixed inset-0 z-[70] lg:hidden ${open ? "" : "pointer-events-none"}`} aria-hidden={!open}>
       <div
         onClick={onClose}
-        className={`absolute inset-0 bg-tinta/40 transition-opacity duration-300 ${open ? "opacity-100" : "opacity-0"}`}
+        className={`absolute inset-0 bg-tinta/40 backdrop-blur-[2px] transition-opacity duration-500 ${open ? "opacity-100" : "opacity-0"}`}
       />
 
       <nav
         aria-label="Menú de categorías"
-        className={`absolute inset-y-0 left-0 flex w-[88%] max-w-sm flex-col overflow-hidden bg-white shadow-2xl transition-transform duration-300 ${open ? "translate-x-0" : "-translate-x-full"}`}
+        className={`absolute inset-y-0 left-0 flex w-[88%] max-w-sm flex-col overflow-hidden bg-white shadow-2xl transition-transform duration-500 ease-premium ${open ? "translate-x-0" : "-translate-x-full"}`}
       >
         {/* Cabecera */}
         <div className="flex h-16 shrink-0 items-center gap-2 bg-musgo pl-3 pr-2">
@@ -70,9 +70,9 @@ export function MobileMenu({ open, onClose }: { open: boolean; onClose: () => vo
 
         {/* Niveles: se desliza al segundo al elegir una categoría */}
         <div className="relative flex-1 overflow-hidden">
-          <div className={`flex h-full w-[200%] transition-transform duration-300 ${current ? "-translate-x-1/2" : ""}`}>
+          <div className={`flex h-full w-[200%] transition-transform duration-500 ease-premium ${current ? "-translate-x-1/2" : ""}`}>
             {/* Nivel 1 */}
-            <div className="h-full w-1/2 overflow-y-auto pb-8">
+            <div className="h-full w-1/2 overflow-y-auto overscroll-contain pb-8">
               <Link href="/ofertas" onClick={onClose} className={`${row} font-bold`}>
                 <CategoryIcon slug="ofertas" className="h-6 w-6 shrink-0 text-copihue" />
                 <span className="flex-1">Ofertas</span>
@@ -108,7 +108,7 @@ export function MobileMenu({ open, onClose }: { open: boolean; onClose: () => vo
             </div>
 
             {/* Nivel 2 */}
-            <div className="h-full w-1/2 overflow-y-auto pb-8">
+            <div className="h-full w-1/2 overflow-y-auto overscroll-contain pb-8">
               {current && (
                 <ul>
                   {groups.map((g) => (
