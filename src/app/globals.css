@@ -33,6 +33,20 @@
   --animate-sweep: sweep 6s linear infinite;
   --animate-dash: dash 1.6s ease-in-out infinite;
   --animate-bob: bob 0.45s ease-in-out infinite alternate;
+  --animate-digit: digit 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  --animate-flicker: flicker 2.6s ease-in-out infinite;
+
+  /* Ofertas relámpago: el segundero entra desde arriba y el rayo parpadea */
+  @keyframes digit {
+    from { transform: translateY(-60%); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+  @keyframes flicker {
+    0%, 82%, 100% { opacity: 1; transform: scale(1); }
+    86% { opacity: 0.35; transform: scale(0.9); }
+    90% { opacity: 1; transform: scale(1.15); }
+    94% { opacity: 0.6; }
+  }
 
   @keyframes bob {
     from { transform: translateY(0); }

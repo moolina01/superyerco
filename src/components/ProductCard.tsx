@@ -4,6 +4,8 @@ import { formatCLP, getCategory, rating, unitPrice, type Product } from "@/lib/d
 import { AddToCart, WholesaleChip } from "./AddToCart";
 import { InstagramBadge } from "./InstagramBadge";
 import { instagramPost } from "@/lib/social";
+import { flashDeal } from "@/lib/flash";
+import { BoltIcon } from "./FlashSale";
 
 export function ProductTile({ product, className = "", sizes = "200px" }: { product: Product; className?: string; sizes?: string }) {
   const tint = getCategory(product.category)?.tint ?? "#eee";
@@ -52,7 +54,7 @@ export function ProductCard({ product, rank, note, badge = false }: { product: P
         )}
         {discount > 0 && (
           <span className="absolute right-0 top-0 z-10 rounded-lg bg-oferta px-1.5 py-0.5 font-display text-sm font-extrabold text-white shadow-md sm:px-2 sm:py-1 sm:text-lg">
-            -{discount}%
+            {flashDeal(product.id) && <BoltIcon className="-ml-0.5 mr-0.5 inline h-3.5 w-3.5 align-[-1px] text-sol sm:h-4 sm:w-4" />}-{discount}%
           </span>
         )}
         <div className="relative aspect-square overflow-hidden">

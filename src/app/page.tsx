@@ -10,6 +10,7 @@ import { Reveal } from "@/components/Reveal";
 import { KitStrip } from "@/components/kits/KitStrip";
 import { bestSellers } from "@/lib/collections";
 import { ReorderBanner } from "@/components/account/Reorder";
+import { FlashSale } from "@/components/FlashSale";
 
 export default function Home() {
   const topSellers = bestSellers();
@@ -59,6 +60,9 @@ export default function Home() {
         </section>
       </Reveal>
 
+      <Reveal>
+        <FlashSale />
+      </Reveal>
       <Reveal>
         <WeeklyTop />
       </Reveal>

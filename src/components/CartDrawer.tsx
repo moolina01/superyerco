@@ -6,6 +6,7 @@ import { useCart } from "./CartProvider";
 import { ProductTile } from "./ProductCard";
 import { CouponField } from "./Coupon";
 import { EmptyCartReorder } from "./account/Reorder";
+import { CompleteOrder } from "./CompleteOrder";
 import { ClockIcon, etaText, useDeliveryEta } from "./FastDelivery";
 
 export function CartDrawer() {
@@ -88,6 +89,9 @@ export function CartDrawer() {
                   </div>
                 </li>
               ))}
+              <li>
+                <CompleteOrder missing={missing} inCart={lines.map((l) => l.product.id)} />
+              </li>
             </ul>
             <div className="space-y-2 border-t border-linea bg-white p-5">
               {savings > 0 && (

@@ -9,6 +9,8 @@ import { InstagramIcon } from "../InstagramBadge";
 import { instagramPost } from "@/lib/social";
 import { useCart } from "../CartProvider";
 import { DeliveryPromise } from "../FastDelivery";
+import { FlashBadge } from "../FlashSale";
+import { flashDeal } from "@/lib/flash";
 
 const Row = ({ icon, children }: { icon: React.ReactNode; children: React.ReactNode }) => (
   <li className="flex items-center gap-4 text-[17px] text-tinta/85">
@@ -24,6 +26,7 @@ export function BuyBox({ product, suggestion }: { product: Product; suggestion?:
   const off = discountPct(product);
   const perUnit = unitPrice(product);
   const igPost = instagramPost(product.id);
+  const flash = flashDeal(product.id);
 
   return (
     <div className="rounded-2xl border border-linea bg-white p-5 sm:p-7">
@@ -58,6 +61,11 @@ export function BuyBox({ product, suggestion }: { product: Product; suggestion?:
       <h1 className="mt-2 text-2xl font-bold leading-tight text-tinta sm:text-3xl">
         {product.name} {product.unit}
       </h1>
+      {flash && (
+        <div className="mt-4">
+          <FlashBadge stock={flash.stock} sold={flash.sold} />
+        </div>
+      )}
       <p className={`mt-3 text-4xl font-bold tracking-tight sm:mt-4 sm:text-5xl ${product.oldPrice ? "text-oferta" : "text-tinta"}`}>{formatCLP(product.price)}</p>
       {perUnit && <p className="mt-3 text-lg text-tinta/80">{perUnit.replace(" x ", "/").replace("/kg", "/Kilo").replace("/lt", "/Litro").replace("/un", "/Unidad")}</p>}
 
