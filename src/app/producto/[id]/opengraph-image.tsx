@@ -125,7 +125,7 @@ export default async function Image({ params }: { params: Promise<{ id: string }
           </div>
 
           <div style={{ display: "flex", marginTop: "auto", fontSize: 22, color: "rgba(255,255,255,0.75)" }}>
-            Despacho gratis sobre {formatCLP(FREE_SHIPPING_FROM)} · Retiro sin costo
+            Despacho en menos de 3 horas · Gratis sobre {formatCLP(FREE_SHIPPING_FROM)}
           </div>
         </div>
       </div>

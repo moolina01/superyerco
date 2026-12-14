@@ -4,6 +4,66 @@ import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { LogoBadge } from "./Logo";
+import { ClockIcon } from "./FastDelivery";
+
+/** Líneas de velocidad (a la izquierda del reloj). */
+function SpeedLines({ className = "", animated = false }: { className?: string; animated?: boolean }) {
+  const lines = [
+    { y: 18, w: 70 },
+    { y: 40, w: 100 },
+    { y: 62, w: 56 },
+    { y: 84, w: 84 },
+  ];
+  return (
+    <svg viewBox="0 0 100 100" className={className} aria-hidden>
+      {lines.map((l, i) => (
+        <path
+          key={l.y}
+          d={`M${100 - l.w} ${l.y}H100`}
+          stroke="currentColor"
+          strokeWidth="7"
+          strokeLinecap="round"
+          className={animated ? "motion-safe:animate-dash" : undefined}
+          style={animated ? { animationDelay: `${i * 0.25}s` } : undefined}
+        />
+      ))}
+    </svg>
+  );
+}
+
+/** Reloj grande del banner: el cuarto de las 12 a las 3 relleno = 3 horas; la manilla del minutero gira. */
+function BigClock({ className = "" }: { className?: string }) {
+  const ticks = Array.from({ length: 12 }, (_, i) => i * 30);
+  return (
+    <svg viewBox="0 0 200 220" className={className} aria-hidden>
+      <rect x="82" y="2" width="36" height="16" rx="6" fill="#07401b" />
+      <rect x="92" y="16" width="16" height="12" fill="#07401b" />
+      <rect x="150" y="30" width="20" height="14" rx="5" transform="rotate(45 160 37)" fill="#07401b" />
+      <circle cx="100" cy="120" r="94" fill="#07401b" />
+      <circle cx="100" cy="120" r="80" fill="#fff" />
+      <path d="M100 120V44a76 76 0 0176 76z" fill="#f06a0c" />
+      {ticks.map((a) => (
+        <path
+          key={a}
+          d="M100 48v10"
+          stroke={a <= 90 ? "#fff" : "#16231a"}
+          strokeOpacity={a % 90 === 0 ? 1 : 0.45}
+          strokeWidth={a % 90 === 0 ? 6 : 4}
+          strokeLinecap="round"
+          transform={`rotate(${a} 100 120)`}
+        />
+      ))}
+      <text x="134" y="102" textAnchor="middle" fontFamily="var(--font-heading)" fontWeight="800" fontSize="30" fill="#fff">3 h</text>
+      {/* Hora: apunta a las 3 */}
+      <path d="M100 120h46" stroke="#16231a" strokeWidth="9" strokeLinecap="round" />
+      {/* Minutero: gira */}
+      <g className="motion-safe:animate-sweep" style={{ transformOrigin: "100px 120px" }}>
+        <path d="M100 120V58" stroke="#16231a" strokeWidth="6" strokeLinecap="round" />
+      </g>
+      <circle cx="100" cy="120" r="9" fill="#ffc21a" stroke="#16231a" strokeWidth="4" />
+    </svg>
+  );
+}
 
 const img = (code: string) => `/productos/${code}.jpg`;
 
@@ -62,6 +122,44 @@ const slides: Slide[] = [
     ),
   },
   {
+    href: "/ofertas",
+    label: "Despacho en menos de 3 horas",
+    content: (
+      <>
+        <div className="relative flex w-full flex-col justify-center overflow-hidden bg-bosque-dark px-8 md:w-[42%]">
+          <SpeedLines className="absolute right-20 top-[38%] h-12 w-12 -translate-y-1/2 text-sol/40 md:hidden" />
+          <ClockIcon className="absolute right-4 top-[38%] h-20 w-20 -translate-y-1/2 rotate-12 md:hidden" />
+          <p className="flex w-fit items-center gap-1.5 rounded-full bg-sol px-3 py-1 text-xs font-bold uppercase tracking-[0.15em] text-bosque-dark">
+            <ClockIcon className="h-4 w-4" mono />
+            Despacho express
+          </p>
+          <p className="mt-3 font-display text-[1.9rem] font-extrabold leading-[0.95] text-white md:text-4xl lg:text-5xl">
+            Tu súper en <br className="md:hidden" />menos de
+          </p>
+          <p className="font-display text-[3.4rem] font-extrabold leading-[0.85] md:text-7xl lg:text-8xl">
+            <span className="text-yerko">3 horas</span>
+          </p>
+          <p className="mt-3 hidden text-sm text-white/80 md:block">Pide antes de las 18:00 y recíbelo hoy en el Gran Concepción.</p>
+          <MobileDeal className="bg-sol text-bosque-dark">Pide antes de las 18:00 · llega hoy</MobileDeal>
+        </div>
+        <div className="relative hidden w-[33%] items-center justify-center overflow-hidden bg-sol md:flex">
+          <div aria-hidden className="absolute inset-0 bg-[radial-gradient(circle_at_55%_50%,rgba(255,255,255,.55),transparent_60%)]" />
+          <SpeedLines className="absolute left-[6%] top-1/2 h-28 w-24 -translate-y-1/2 text-copihue" animated />
+          <BigClock className="relative h-48 w-48 drop-shadow-xl lg:h-56 lg:w-56" />
+          <span className="absolute bottom-5 right-5 rotate-3 rounded-xl bg-white px-3 py-1.5 text-sm font-bold text-tinta shadow-md">
+            Pide hasta las <span className="text-copihue">18:00</span>
+          </span>
+        </div>
+        <div className="hidden flex-1 flex-col items-center justify-center bg-copihue px-6 text-center text-white md:flex">
+          <p className="text-lg font-semibold">y el despacho</p>
+          <p className="font-display text-6xl font-extrabold leading-none lg:text-7xl">gratis</p>
+          <p className="mt-2 text-base font-semibold">en compras sobre $35.000</p>
+          <p className="mt-4 rounded-full border border-white/50 px-4 py-1.5 text-sm font-semibold">Comprar ahora →</p>
+        </div>
+      </>
+    ),
+  },
+  {
     href: "/categoria/bebidas",
     label: "Cervezas por caja",
     content: (
@@ -106,30 +204,6 @@ const slides: Slide[] = [
           <p className="text-2xl font-bold">Lleva 3</p>
           <p className="text-6xl font-black leading-none lg:text-7xl">paga 2</p>
           <p className="mt-3 text-sm font-semibold text-cielo/75">en yoghurt seleccionado</p>
-        </div>
-      </>
-    ),
-  },
-  {
-    href: "/checkout",
-    label: "Despacho gratis",
-    content: (
-      <>
-        <div className="flex w-full flex-col justify-center bg-sol px-8 text-tinta md:w-[55%]">
-          <p className="text-sm font-semibold uppercase tracking-[0.25em] text-tinta/60">En todo el Gran Concepción</p>
-          <p className="mt-2 text-5xl font-black leading-none lg:text-6xl">
-            Despacho <span className="text-bosque">gratis</span>
-          </p>
-          <p className="mt-3 text-lg font-semibold">en compras sobre $35.000</p>
-        </div>
-        <div className="hidden flex-1 items-center justify-center bg-bosque md:flex">
-          <svg viewBox="0 0 120 70" className="h-40 w-64 text-crema" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M8 12h62v38H8zM70 24h22l14 14v12H70z" />
-            <circle cx="26" cy="54" r="7" fill="#0f7a2e" />
-            <circle cx="88" cy="54" r="7" fill="#0f7a2e" />
-            <path d="M78 28h12l8 8H78z" />
-            <path d="M20 26h30M20 36h20" opacity=".6" />
-          </svg>
         </div>
       </>
     ),

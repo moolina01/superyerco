@@ -10,6 +10,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { useCart } from "@/components/CartProvider";
+import { useAccount } from "@/components/AccountProvider";
 import { ProductTile } from "@/components/ProductCard";
 import { LogoBadge } from "@/components/Logo";
 import { evaluateCoupon, findCoupon } from "@/lib/coupons";
@@ -17,7 +18,6 @@ import { FREE_SHIPPING_FROM, SHIPPING_COST, branches, formatCLP, linePrice, type
 
 type Mode = "despacho" | "retiro";
 
-const EXPRESS_COST = 4990;
 const regions = ["Arica y Parinacota", "Tarapacá", "Antofagasta", "Atacama", "Coquimbo", "Valparaíso", "Región Metropolitana", "O'Higgins", "Maule", "Ñuble", "Biobío", "La Araucanía", "Los Ríos", "Los Lagos", "Aysén", "Magallanes"];
 const payments = [
   { id: "webpay", label: "Webpay Plus", sub: "Débito, crédito y prepago", note: "Después de hacer clic en “Pagar ahora”, serás redirigido a Webpay para completar tu compra de forma segura.", redirect: true },
@@ -327,11 +327,11 @@ function DiscountForm({ subtotal }: { subtotal: number }) {
 
 export default function CheckoutPage() {
   const { lines, subtotal, branch, setBranch, clear, delivery, coupon } = useCart();
-  const [email, setEmail] = useState("");
+  const { customer, saveOrder } = useAccount();
+  const [email, setEmail] = useState(customer?.email ?? "");
   const [news, setNews] = useState(true);
   const [mode, setMode] = useState<Mode>(delivery);
   const [address, setAddress] = useState<Address>(emptyAddress);
-  const [method, setMethod] = useState<"estandar" | "express">("estandar");
   const [pay, setPay] = useState(payments[0].id);
   const [sameBilling, setSameBilling] = useState(true);
   const [billing, setBilling] = useState<Address>(emptyAddress);
@@ -345,7 +345,7 @@ export default function CheckoutPage() {
   const discount = coupon?.discount ?? 0;
   const freeShipping = subtotal >= FREE_SHIPPING_FROM || !!coupon?.freeShipping;
   const addressReady = !!(address.street.trim() && address.city.trim());
-  const shipping = mode === "retiro" ? 0 : method === "express" ? EXPRESS_COST : freeShipping ? 0 : SHIPPING_COST;
+  const shipping = mode === "retiro" || freeShipping ? 0 : SHIPPING_COST;
   const total = subtotal - discount + (mode === "despacho" && !addressReady ? 0 : shipping);
   const shippingText =
     mode === "retiro" ? "GRATIS" : !addressReady ? "Ingresa la dirección de envío" : shipping === 0 ? "GRATIS" : formatCLP(shipping);
@@ -391,14 +391,16 @@ export default function CheckoutPage() {
       return;
     }
     const name = (mode === "despacho" ? address.firstName : billing.firstName) || "";
+    const id = String(1000 + Math.floor(Math.random() * 9000));
+    if (customer) saveOrder({ id, date: new Date().toISOString(), items: lines.map((l) => ({ id: l.product.id, qty: l.qty })) });
     setOrder({
-      id: String(1000 + Math.floor(Math.random() * 9000)),
+      id,
       email,
       name,
       mode,
       address: mode === "despacho" ? address : billing,
       branch,
-      shippingLabel: mode === "retiro" ? `Retiro en Yerko ${branch}` : method === "express" ? "Despacho express (hoy)" : "Despacho estándar (24 a 48 h)",
+      shippingLabel: mode === "retiro" ? `Retiro en Yerko ${branch}` : "Despacho en menos de 3 horas",
       payment,
       lines,
       subtotal,
@@ -501,18 +503,11 @@ export default function CheckoutPage() {
                   {addressReady ? (
                     <OptionGroup>
                       <Option
-                        checked={method === "estandar"}
-                        onSelect={() => setMethod("estandar")}
-                        title="Despacho estándar"
-                        sub="24 a 48 horas hábiles"
+                        checked
+                        onSelect={() => {}}
+                        title="Despacho en menos de 3 horas"
+                        sub="Pide antes de las 18:00 y llega hoy. Después, mañana antes de las 12:00."
                         right={freeShipping ? "GRATIS" : formatCLP(SHIPPING_COST)}
-                      />
-                      <Option
-                        checked={method === "express"}
-                        onSelect={() => setMethod("express")}
-                        title="Despacho express"
-                        sub="Hoy mismo, comprando antes de las 14:00"
-                        right={formatCLP(EXPRESS_COST)}
                       />
                     </OptionGroup>
                   ) : (
@@ -619,6 +614,14 @@ function ThankYou({ order }: { order: Order }) {
           <div className="mt-6 rounded-md border border-[#d9d9d9] p-5">
             <h2 className="font-semibold text-tinta">Tu pedido está confirmado</h2>
             <p className="mt-1 text-sm text-tinta/70">Recibirás un correo electrónico de confirmación con el número de tu pedido en breve.</p>
+            {order.mode === "despacho" && (
+              <Link
+                href={`/seguimiento?pedido=${order.id}`}
+                className="mt-4 inline-block rounded-md bg-copihue px-5 py-3 text-sm font-semibold text-white transition hover:bg-copihue-dark"
+              >
+                Seguir mi pedido
+              </Link>
+            )}
           </div>
 
           {order.payment.id === "transferencia" && (

@@ -44,9 +44,9 @@ const banners = [
     ),
   },
   {
-    tag: "Concepción · Talcahuano · San Pedro",
-    title: "Despacho el mismo día",
-    text: "Comprando antes de las 14:00.",
+    tag: "Todo el Gran Concepción",
+    title: "Despacho en menos de 3 horas",
+    text: "Pide antes de las 18:00 y recíbelo hoy.",
     cta: "Comprar ahora",
     href: "/ofertas",
     bg: "bg-copihue text-white",
@@ -54,9 +54,11 @@ const banners = [
     btn: "bg-white text-copihue",
     art: (
       <svg viewBox="0 0 120 80" className={svg} {...stroke}>
+        <path d="M60 42V16a26 26 0 0126 26z" fill="currentColor" fillOpacity=".3" stroke="none" />
         <circle cx="60" cy="42" r="30" />
-        <path d="M60 22v20l13 9" />
-        <path d="M60 6v4M60 74v4M24 42h4M92 42h4" />
+        <path d="M60 42V22M60 42h18" />
+        <path d="M52 6h16M60 6v6M84 16l5-5" />
+        <path d="M8 30h14M2 42h18M10 54h12" />
       </svg>
     ),
   },

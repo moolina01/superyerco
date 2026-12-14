@@ -189,7 +189,7 @@ export function Footer() {
             <FooterAccordion key={col.title} title={col.title}>
               {col.links.map((l) => (
                 <li key={l}>
-                  <a href="#">{l}</a>
+                  <a href={l === "Seguimiento de pedido" ? "/seguimiento" : "#"}>{l}</a>
                 </li>
               ))}
             </FooterAccordion>
@@ -222,7 +222,7 @@ export function Footer() {
               <ul className="mt-5 space-y-4">
                 {col.links.map((l) => (
                   <li key={l}>
-                    <a href="#" className="hover:text-white hover:underline">{l}</a>
+                    <a href={l === "Seguimiento de pedido" ? "/seguimiento" : "#"} className="hover:text-white hover:underline">{l}</a>
                   </li>
                 ))}
               </ul>

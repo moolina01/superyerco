@@ -5,11 +5,14 @@ import { FREE_SHIPPING_FROM, formatCLP, linePrice, wholesale } from "@/lib/data"
 import { useCart } from "./CartProvider";
 import { ProductTile } from "./ProductCard";
 import { CouponField } from "./Coupon";
+import { EmptyCartReorder } from "./account/Reorder";
+import { ClockIcon, etaText, useDeliveryEta } from "./FastDelivery";
 
 export function CartDrawer() {
   const { open, setOpen, lines, subtotal, savings, setQty, toast, coupon } = useCart();
   const missing = Math.max(FREE_SHIPPING_FROM - subtotal, 0);
   const progress = Math.min(subtotal / FREE_SHIPPING_FROM, 1) * 100;
+  const eta = useDeliveryEta();
 
   return (
     <>
@@ -37,6 +40,7 @@ export function CartDrawer() {
             <p className="font-medium">Tu carro está vacío</p>
             <p className="text-sm text-tinta/60">Agrega productos y aprovecha el precio mayorista.</p>
             <button onClick={() => setOpen(false)} className="mt-2 rounded-full bg-bosque px-5 py-2.5 text-sm font-semibold text-crema">Seguir comprando</button>
+            <EmptyCartReorder />
           </div>
         ) : (
           <>
@@ -51,6 +55,13 @@ export function CartDrawer() {
               <div className="mt-2 h-2 overflow-hidden rounded-full bg-linea">
                 <div className="h-full rounded-full bg-bosque transition-all duration-700 ease-premium" style={{ width: `${progress}%` }} />
               </div>
+              <p className="mt-3 flex items-center gap-2.5 rounded-xl bg-bosque-dark px-3 py-2 text-[13px] text-crema">
+                <ClockIcon className="h-7 w-7 shrink-0" />
+                <span className="leading-tight">
+                  <b className="block text-sol">Despacho en menos de 3 horas</b>
+                  Llega <b className="tabular-nums">{etaText(eta)}</b>
+                </span>
+              </p>
             </div>
             <ul className="flex-1 divide-y divide-linea overflow-y-auto overscroll-contain px-5">
               {lines.map(({ product: p, qty }) => (

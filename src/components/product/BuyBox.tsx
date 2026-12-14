@@ -2,12 +2,13 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { discountPct, formatCLP, unitPrice, wholesale, type Product } from "@/lib/data";
+import { FREE_SHIPPING_FROM, discountPct, formatCLP, unitPrice, wholesale, type Product } from "@/lib/data";
 import { AddToCart } from "../AddToCart";
 import { ShareButtons } from "./ShareButtons";
 import { InstagramIcon } from "../InstagramBadge";
 import { instagramPost } from "@/lib/social";
 import { useCart } from "../CartProvider";
+import { DeliveryPromise } from "../FastDelivery";
 
 const Row = ({ icon, children }: { icon: React.ReactNode; children: React.ReactNode }) => (
   <li className="flex items-center gap-4 text-[17px] text-tinta/85">
@@ -71,6 +72,7 @@ export function BuyBox({ product, suggestion }: { product: Product; suggestion?:
       <div className="mt-6 sm:max-w-xs">
         <AddToCart id={product.id} size="lg" label="Agregar al carro" />
       </div>
+      <DeliveryPromise city={branch} />
       <ShareButtons product={product} />
 
       <hr className="my-7 border-linea" />
@@ -86,7 +88,7 @@ export function BuyBox({ product, suggestion }: { product: Product; suggestion?:
           Retiro sin costo, <b className="text-tinta">hoy</b> en {branch}
         </Row>
         <Row icon={<><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7z" /><circle cx="7" cy="17.5" r="1.7" /><circle cx="17" cy="17.5" r="1.7" /></>}>
-          Despacho el mismo día en {branch}
+          Despacho <b className="text-tinta">gratis</b> sobre {formatCLP(FREE_SHIPPING_FROM)}
         </Row>
         <Row icon={<><path d="M12 3l-5 7h3l-4 6h4l-3 4h10l-3-4h4l-4-6h3z" /></>}>
           Vendido y enviado por Yerko Mayorista · boleta o factura

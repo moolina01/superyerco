@@ -9,6 +9,7 @@ import { BentoBanners } from "@/components/BentoBanners";
 import { Reveal } from "@/components/Reveal";
 import { KitStrip } from "@/components/kits/KitStrip";
 import { bestSellers } from "@/lib/collections";
+import { ReorderBanner } from "@/components/account/Reorder";
 
 export default function Home() {
   const topSellers = bestSellers();
@@ -17,6 +18,7 @@ export default function Home() {
 
   return (
     <div className="shell">
+      <ReorderBanner />
       <HeroBanners />
       <Reveal>
         <ClubBanner />

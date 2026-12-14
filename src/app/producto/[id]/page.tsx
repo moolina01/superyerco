@@ -20,7 +20,7 @@ export async function generateMetadata({ params }: PageProps<"/producto/[id]">):
   const w = wholesale(p);
   const price = p.oldPrice ? `${formatCLP(p.price)} (antes ${formatCLP(p.oldPrice)})` : formatCLP(p.price);
   const title = `${p.name} ${p.unit} · ${p.brand}`;
-  const description = `${price} · Llevando ${w.qty} o más: ${formatCLP(w.price)} c/u. Despacho y retiro en Yerko Mayorista.`;
+  const description = `${price} · Llevando ${w.qty} o más: ${formatCLP(w.price)} c/u. Despacho en menos de 3 horas en Yerko Mayorista.`;
   return {
     title: `${title} | Yerko Mayorista`,
     description,

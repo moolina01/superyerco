@@ -10,7 +10,11 @@ import { CategoryIcon } from "./CategoryIcon";
 import { LogoBadge } from "./Logo";
 import { MobileMenu } from "./MobileMenu";
 import { DeliveryIcon } from "./DeliveryIcons";
+import { ClockIcon } from "./FastDelivery";
 import { InstagramIcon } from "./InstagramBadge";
+import { useAccount } from "./AccountProvider";
+import { OrderThumbs, ReorderButton, SignInForm } from "./account/Reorder";
+import { formatOrderDate, orderTotal, orderUnits } from "@/lib/orders";
 
 /** Cierra un popover al hacer clic fuera de él. */
 function useClickOutside<T extends HTMLElement>(onOutside: () => void) {
@@ -307,8 +311,16 @@ function DeliveryPicker({ bar = false }: { bar?: boolean }) {
         </span>
         <span className="flex-1 leading-tight">
           <span className="block text-sm font-bold">¿Cómo quieres tu pedido?</span>
-          <span className="block text-[13px] text-tinta/70">
-            {delivery === "despacho" ? "Despacho" : "Retiro"} · {branch}
+          <span className="flex items-center gap-1 text-[13px] text-tinta/70">
+            {delivery === "despacho" ? (
+              <>
+                <ClockIcon className="h-4 w-4 shrink-0" />
+                <b className="font-semibold text-bosque">Llega en menos de 3 h</b>
+              </>
+            ) : (
+              "Retiro en 2 h"
+            )}
+            <span className="truncate">· {branch}</span>
           </span>
         </span>
         <Chevron open={open} />
@@ -326,6 +338,14 @@ function DeliveryPicker({ bar = false }: { bar?: boolean }) {
               >
                 <DeliveryIcon type={d} className="h-9 w-10" />
                 <span className="mt-1 block font-semibold">{d === "despacho" ? "Despacho" : "Retiro en tienda"}</span>
+                {d === "despacho" ? (
+                  <span className="mt-1 flex w-fit items-center gap-1 rounded-full bg-sol px-2 py-0.5 text-[11px] font-bold text-tinta">
+                    <ClockIcon className="h-3.5 w-3.5" mono />
+                    Menos de 3 h
+                  </span>
+                ) : (
+                  <span className="mt-1 block text-[11px] font-semibold text-tinta/55">Listo en 2 h · gratis</span>
+                )}
               </button>
             ))}
           </div>
@@ -344,6 +364,90 @@ function DeliveryPicker({ bar = false }: { bar?: boolean }) {
           <button onClick={() => setOpen(false)} className="mt-4 w-full rounded-full bg-copihue py-2.5 text-sm font-semibold text-white hover:brightness-110">
             Confirmar
           </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+const UserIcon = () => (
+  <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.8">
+    <circle cx="12" cy="8" r="4" />
+    <path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" strokeLinecap="round" />
+  </svg>
+);
+
+/** Cuenta de cliente: ingreso y, con sesión, el último pedido listo para repetir. */
+function AccountMenu() {
+  const { customer, orders, signOut } = useAccount();
+  const [open, setOpen] = useState(false);
+  const close = useCallback(() => setOpen(false), []);
+  const ref = useClickOutside<HTMLDivElement>(close);
+  const last = orders[0];
+
+  return (
+    <div ref={ref} className="relative">
+      <button onClick={() => setOpen(!open)} aria-expanded={open} className="flex items-center gap-2 text-left">
+        {customer ? (
+          <span className="relative grid h-9 w-9 place-items-center rounded-full bg-bosque font-display text-lg font-extrabold text-sol">
+            {customer.name[0]}
+            {last && <span className="absolute -right-0.5 -top-0.5 h-3 w-3 rounded-full bg-copihue ring-2 ring-sol" />}
+          </span>
+        ) : (
+          <UserIcon />
+        )}
+        <span className="hidden leading-tight md:block">
+          <span className="block text-sm text-tinta/70">{customer ? `Hola, ${customer.name}` : "Ingresar"}</span>
+          <span className="block font-bold">{customer ? "Mi cuenta" : "Cuenta"}</span>
+        </span>
+      </button>
+
+      {open && (
+        <div className="animate-pop-in absolute right-0 top-full z-50 mt-3 w-[min(22rem,calc(100vw-2rem))] origin-top-right rounded-2xl bg-white p-5 text-tinta shadow-xl ring-1 ring-black/5">
+          {customer ? (
+            <>
+              <p className="font-display text-xl font-extrabold">Hola, {customer.name} 👋</p>
+              <p className="truncate text-xs text-tinta/55">{customer.email}</p>
+              {last && (
+                <div className="mt-4 rounded-xl bg-crema p-4 ring-1 ring-linea">
+                  <p className="flex items-baseline justify-between text-sm">
+                    <span className="font-semibold">Tu último pedido</span>
+                    <span className="text-xs text-tinta/55">#{last.id} · {formatOrderDate(last.date)}</span>
+                  </p>
+                  <div className="mt-3 flex items-center justify-between gap-3">
+                    <OrderThumbs order={last} max={4} size="h-11 w-11" />
+                    <span className="text-right text-sm leading-tight">
+                      <b className="block">{formatCLP(orderTotal(last))}</b>
+                      <span className="text-xs text-tinta/55">{orderUnits(last)} productos</span>
+                    </span>
+                  </div>
+                  <ReorderButton order={last} size="md" className="mt-4 w-full" />
+                </div>
+              )}
+              <nav className="mt-3 divide-y divide-linea text-sm">
+                <Link href="/cuenta" onClick={close} className="flex items-center justify-between py-2.5 hover:text-bosque">
+                  Mis pedidos <span className="text-tinta/40">→</span>
+                </Link>
+                <button
+                  onClick={() => {
+                    signOut();
+                    close();
+                  }}
+                  className="w-full py-2.5 text-left text-tinta/60 hover:text-tinta"
+                >
+                  Cerrar sesión
+                </button>
+              </nav>
+            </>
+          ) : (
+            <>
+              <p className="font-display text-xl font-extrabold">Ingresa a tu cuenta</p>
+              <p className="mt-1 text-sm text-tinta/65">Repite tus pedidos en un clic y revisa tu historial de compras.</p>
+              <div className="mt-4">
+                <SignInForm />
+              </div>
+            </>
+          )}
         </div>
       )}
     </div>
@@ -484,7 +588,7 @@ function CategoriesMenu({ onMobile }: { onMobile: () => void }) {
 }
 
 export function Header() {
-  const { count, subtotal, setOpen, notify } = useCart();
+  const { count, subtotal, setOpen } = useCart();
   const [menuOpen, setMenuOpen] = useState(false);
   const openMenu = useCallback(() => setMenuOpen(true), []);
   const closeMenu = useCallback(() => setMenuOpen(false), []);
@@ -527,7 +631,7 @@ export function Header() {
           </div>
 
           <div className="flex shrink-0 items-center gap-5">
-            <button onClick={() => notify("Tus compras frecuentes estarán disponibles al iniciar sesión")} className="hidden items-center gap-2 text-left 2xl:flex">
+            <Link href="/cuenta" className="hidden items-center gap-2 text-left 2xl:flex">
               <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.8">
                 <path d="M12 20s-7-4.5-7-10a4 4 0 017-2.6A4 4 0 0119 10c0 5.5-7 10-7 10z" strokeLinejoin="round" />
               </svg>
@@ -535,18 +639,9 @@ export function Header() {
                 <span className="block text-sm text-tinta/70">Vuelve a pedirlos</span>
                 <span className="block font-bold">Tus productos</span>
               </span>
-            </button>
+            </Link>
 
-            <button onClick={() => notify("El inicio de sesión no está activo en la maqueta")} className="hidden items-center gap-2 text-left sm:flex">
-              <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.8">
-                <circle cx="12" cy="8" r="4" />
-                <path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" strokeLinecap="round" />
-              </svg>
-              <span className="hidden leading-tight md:block">
-                <span className="block text-sm text-tinta/70">Ingresar</span>
-                <span className="block font-bold">Cuenta</span>
-              </span>
-            </button>
+            <AccountMenu />
 
             <button onClick={() => setOpen(true)} className="relative flex flex-col items-center" aria-label={`Abrir carro, ${count} productos`}>
               <span key={`bump-${bump}`} data-cart-target className={`relative ${bump ? "animate-cart-bump" : ""}`}>
