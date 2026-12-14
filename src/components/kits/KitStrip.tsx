@@ -7,7 +7,7 @@ import { QuickAddKit } from "./QuickAddKit";
 /** Sección compacta de la home: los kits que se mueven en redes, agregables de un clic. */
 export function KitStrip() {
   return (
-    <section className="mt-10 lg:mt-14">
+    <section data-note="kits" className="mt-10 lg:mt-14">
       <div className="flex items-start justify-between gap-4">
         <div>
           <h2 className="text-2xl font-bold text-tinta lg:text-3xl">Kits listos</h2>

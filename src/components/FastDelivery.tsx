@@ -60,7 +60,7 @@ export function AnnouncementBar() {
   const live = eta && eta.minutesLeft > 0;
 
   return (
-    <div className="relative overflow-hidden bg-bosque-dark text-crema">
+    <div data-note="despacho" className="relative overflow-hidden bg-bosque-dark text-crema">
       {/* Líneas de velocidad de fondo */}
       <div aria-hidden className="pointer-events-none absolute inset-y-0 left-0 hidden w-1/3 bg-[repeating-linear-gradient(90deg,transparent_0_22px,rgba(255,194,26,.07)_22px_60px)] [mask-image:linear-gradient(90deg,#000,transparent)] md:block" />
       <div className="shell relative flex h-10 items-center justify-center gap-2.5 text-[13px] sm:text-sm">
@@ -100,7 +100,7 @@ export function DeliveryPromise({ city }: { city: string }) {
   const live = eta && eta.minutesLeft > 0;
 
   return (
-    <div className="relative mt-5 overflow-hidden rounded-2xl bg-bosque-dark p-4 text-crema sm:max-w-md">
+    <div data-note="promesa" className="relative mt-5 overflow-hidden rounded-2xl bg-bosque-dark p-4 text-crema sm:max-w-md">
       <div className="relative flex items-center gap-3.5">
         <span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-white/10 ring-1 ring-white/15">
           <ClockIcon className="h-10 w-10" />

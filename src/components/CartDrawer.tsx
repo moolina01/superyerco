@@ -27,7 +27,7 @@ export function CartDrawer() {
         onClick={() => setOpen(false)}
         className={`fixed inset-0 z-50 bg-tinta/40 backdrop-blur-[2px] transition-opacity duration-500 ${open ? "opacity-100" : "pointer-events-none opacity-0"}`}
       />
-      <aside
+      <aside data-note-layer
         className={`fixed right-0 top-0 z-50 flex h-full w-full max-w-md flex-col bg-crema shadow-2xl transition-transform duration-500 ease-premium ${open ? "translate-x-0" : "translate-x-full"}`}
         aria-hidden={!open}
       >

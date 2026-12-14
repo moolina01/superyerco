@@ -21,7 +21,9 @@ function useClickOutside<T extends HTMLElement>(onOutside: () => void) {
   const ref = useRef<T>(null);
   useEffect(() => {
     const handler = (e: MouseEvent) => {
-      if (ref.current && !ref.current.contains(e.target as Node)) onOutside();
+      const target = e.target as Element;
+      if (target.closest?.("[data-proposal-ui]")) return; // las notas del modo propuesta no cierran menús
+      if (ref.current && !ref.current.contains(target)) onOutside();
     };
     document.addEventListener("mousedown", handler);
     return () => document.removeEventListener("mousedown", handler);
@@ -159,7 +161,7 @@ function SearchBox() {
   const fuzzy = suggestions.find((s) => s.fuzzy);
 
   return (
-    <div ref={ref} className="relative w-full">
+    <div ref={ref} data-note="buscador" className="relative w-full">
       <form
         ref={formRef}
         role="search"
@@ -297,7 +299,7 @@ function DeliveryPicker({ bar = false }: { bar?: boolean }) {
   const ref = useClickOutside<HTMLDivElement>(() => setOpen(false));
 
   return (
-    <div ref={ref} className="relative">
+    <div ref={ref} data-note="entrega" className="relative">
       <button
         onClick={() => setOpen(!open)}
         className={
@@ -386,7 +388,7 @@ function AccountMenu() {
   const last = orders[0];
 
   return (
-    <div ref={ref} className="relative">
+    <div ref={ref} data-note="cuenta" className="relative">
       <button onClick={() => setOpen(!open)} aria-expanded={open} className="flex items-center gap-2 text-left">
         {customer ? (
           <span className="relative grid h-9 w-9 place-items-center rounded-full bg-bosque font-display text-lg font-extrabold text-sol">
@@ -474,6 +476,7 @@ function CategoriesMenu({ onMobile }: { onMobile: () => void }) {
   return (
     <div ref={ref}>
       <button
+        data-note="megamenu"
         onClick={() => (window.matchMedia("(min-width: 64rem)").matches ? setOpen(!open) : onMobile())}
         aria-expanded={open}
         className={`my-2 flex items-center gap-2.5 rounded-full px-4 py-2 font-bold transition ${open ? "bg-bosque text-white" : "text-bosque hover:bg-bosque/10"}`}
@@ -491,7 +494,7 @@ function CategoriesMenu({ onMobile }: { onMobile: () => void }) {
       {open && (
         <>
           <div className="animate-fade-in fixed inset-x-0 bottom-0 top-[var(--header-h,0px)] -z-10 bg-tinta/30 backdrop-blur-[2px]" onClick={close} aria-hidden />
-          <div className="animate-pop-in absolute inset-x-4 top-full z-50 mt-1 flex max-h-[75vh] origin-top overflow-hidden rounded-3xl bg-white shadow-2xl ring-1 ring-linea lg:inset-x-8">
+          <div data-note="megamenu" data-note-layer className="animate-pop-in absolute inset-x-4 top-full z-50 mt-1 flex max-h-[75vh] origin-top overflow-hidden rounded-3xl bg-white shadow-2xl ring-1 ring-linea lg:inset-x-8">
             {/* Columna de categorías */}
             <ul className="w-full shrink-0 overflow-y-auto border-r border-linea py-3 lg:w-80">
               <li>
@@ -608,6 +611,7 @@ export function Header() {
         <div className="shell flex items-center gap-2 py-2.5 sm:gap-5">
           {/* Menú (solo móvil): abre las categorías */}
           <button
+            data-note="menu-movil"
             onClick={() => setMenuOpen(true)}
             aria-label="Abrir menú de categorías"
             aria-expanded={menuOpen}
@@ -643,7 +647,7 @@ export function Header() {
 
             <AccountMenu />
 
-            <button onClick={() => setOpen(true)} className="relative flex flex-col items-center" aria-label={`Abrir carro, ${count} productos`}>
+            <button data-note="carro" onClick={() => setOpen(true)} className="relative flex flex-col items-center" aria-label={`Abrir carro, ${count} productos`}>
               <span key={`bump-${bump}`} data-cart-target className={`relative ${bump ? "animate-cart-bump" : ""}`}>
                 <svg viewBox="0 0 24 24" className="h-7 w-7" fill="none" stroke="currentColor" strokeWidth="1.8">
                   <path d="M3 4h2l2.2 10.5a1.5 1.5 0 001.5 1.2h8.6a1.5 1.5 0 001.5-1.2L20.5 7H6.2" strokeLinecap="round" strokeLinejoin="round" />

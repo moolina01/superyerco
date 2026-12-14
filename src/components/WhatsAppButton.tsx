@@ -11,6 +11,7 @@ export function WhatsAppIcon({ className = "h-7 w-7" }: { className?: string }) 
 export function WhatsAppButton() {
   return (
     <a
+      data-note="whatsapp"
       href={whatsappUrl()}
       target="_blank"
       rel="noopener noreferrer"

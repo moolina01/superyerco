@@ -12,6 +12,7 @@ import { AnnouncementBar } from "@/components/FastDelivery";
 import { SocialBand } from "@/components/SocialBand";
 import { PageTransition } from "@/components/PageTransition";
 import { NavigationFeedback } from "@/components/NavigationFeedback";
+import { ProposalMode } from "@/components/proposal/ProposalMode";
 import "./globals.css";
 
 const body = DM_Sans({ variable: "--font-body", subsets: ["latin"] });
@@ -43,6 +44,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <NavigationFeedback />
           <CartDrawer />
           <WelcomeCoupon />
+          <ProposalMode />
           </AccountProvider>
         </CartProvider>
       </body>

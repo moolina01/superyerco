@@ -66,7 +66,7 @@ const banners = [
 
 export function ServiceBanners() {
   return (
-    <section className="mt-8 grid grid-cols-2 gap-3 md:mt-10 md:grid-cols-3 md:gap-4">
+    <section data-note="servicios" className="mt-8 grid grid-cols-2 gap-3 md:mt-10 md:grid-cols-3 md:gap-4">
       {banners.map((b, i) => {
         const wide = i === 0; // en móvil el primero va a todo el ancho y los otros dos, lado a lado
         return (

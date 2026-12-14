@@ -46,6 +46,8 @@ export function MobileMenu({ open, onClose }: { open: boolean; onClose: () => vo
       />
 
       <nav
+        data-note="menu-movil"
+        data-note-layer
         aria-label="Menú de categorías"
         className={`absolute inset-y-0 left-0 flex w-[88%] max-w-sm flex-col overflow-hidden bg-white shadow-2xl transition-transform duration-500 ease-premium ${open ? "translate-x-0" : "-translate-x-full"}`}
       >

@@ -20,7 +20,7 @@ export function CompleteOrder({ missing, inCart }: { missing: number; inCart: st
   if (items.length === 0) return null;
 
   return (
-    <section className="-mx-5 bg-white/60 py-4">
+    <section data-note="completa" className="-mx-5 bg-white/60 py-4">
       <div className="flex items-end justify-between gap-3 px-5">
         <div className="leading-tight">
           <p className="font-display text-lg font-extrabold text-tinta">Completa tu pedido</p>

@@ -67,7 +67,7 @@ export default async function PolicyPage({ params }: PageProps<"/politicas/[slug
         </aside>
 
         {/* Contenido */}
-        <article className="min-w-0 max-w-3xl">
+        <article data-note="politicas" className="min-w-0 max-w-3xl">
           <h1 className="font-display text-4xl font-extrabold leading-tight text-tinta lg:text-5xl">{policy.title}</h1>
           <p className="mt-2 text-sm text-tinta/55">Última actualización: {UPDATED}</p>
 

@@ -249,6 +249,7 @@ export function HeroBanners() {
 
   return (
     <section
+      data-note="hero"
       className="mt-6"
       onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}
       onFocus={() => setPaused(true)}
@@ -312,7 +313,7 @@ export function HeroBanners() {
 
 export function ClubBanner() {
   return (
-    <Link href="/checkout" className="mt-8 flex h-32 overflow-hidden rounded-3xl bg-bosque-dark text-white md:h-40">
+    <Link href="/checkout" data-note="club" className="mt-8 flex h-32 overflow-hidden rounded-3xl bg-bosque-dark text-white md:h-40">
       <div className="flex shrink-0 items-center gap-3 px-6 md:px-8">
         <LogoBadge className="h-14 w-14" />
         <span className="font-display text-2xl font-bold leading-none md:text-3xl">

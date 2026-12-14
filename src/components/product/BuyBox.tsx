@@ -69,7 +69,7 @@ export function BuyBox({ product, suggestion }: { product: Product; suggestion?:
       <p className={`mt-3 text-4xl font-bold tracking-tight sm:mt-4 sm:text-5xl ${product.oldPrice ? "text-oferta" : "text-tinta"}`}>{formatCLP(product.price)}</p>
       {perUnit && <p className="mt-3 text-lg text-tinta/80">{perUnit.replace(" x ", "/").replace("/kg", "/Kilo").replace("/lt", "/Litro").replace("/un", "/Unidad")}</p>}
 
-      <div className="mt-5 flex w-fit items-center gap-4 rounded-xl border-2 border-dashed border-copihue/60 bg-sol/25 px-4 py-3">
+      <div data-note="mayorista" className="mt-5 flex w-fit items-center gap-4 rounded-xl border-2 border-dashed border-copihue/60 bg-sol/25 px-4 py-3">
         <span className="rounded-lg bg-tinta px-2.5 py-1.5 font-display text-lg font-extrabold leading-none text-sol">x{wholesale(product).qty}</span>
         <span className="leading-tight">
           <span className="block text-sm font-semibold text-tinta/70">Precio mayorista llevando {wholesale(product).qty} o más</span>

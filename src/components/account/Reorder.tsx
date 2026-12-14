@@ -105,7 +105,7 @@ export function ReorderBanner() {
   if (!customer || !last) return null;
 
   return (
-    <section className="animate-fade-in relative mt-6 overflow-hidden rounded-3xl bg-white ring-1 ring-linea">
+    <section data-note="repetir" className="animate-fade-in relative mt-6 overflow-hidden rounded-3xl bg-white ring-1 ring-linea">
       {/* Franja de color a la izquierda */}
       <div aria-hidden className="absolute inset-y-0 left-0 w-2 bg-gradient-to-b from-sol to-copihue" />
       <div aria-hidden className="pointer-events-none absolute -left-16 -top-24 h-64 w-64 rounded-full bg-sol/20 blur-2xl" />

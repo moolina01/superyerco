@@ -49,7 +49,7 @@ export default function AccountPage() {
       </div>
 
       <h2 className="mt-10 text-2xl font-bold text-tinta">Tus pedidos</h2>
-      <div className="mt-4 space-y-4">
+      <div data-note="historial" className="mt-4 space-y-4">
         {orders.map((o, i) => (
           <article key={o.id} className="overflow-hidden rounded-3xl bg-white ring-1 ring-linea">
             <div className="flex flex-col gap-4 p-5 md:flex-row md:items-center md:gap-8 md:p-6">

@@ -27,7 +27,7 @@ export default function Home() {
 
       {/* Categorías */}
       <Reveal stagger=":scope > section > h2, :scope > section > div > *">
-        <section className="mt-8 lg:mt-12">
+        <section data-note="categorias" className="mt-8 lg:mt-12">
           <h2 className="text-2xl font-bold text-tinta lg:text-3xl">
             Categorías
           </h2>
@@ -64,7 +64,9 @@ export default function Home() {
         <FlashSale />
       </Reveal>
       <Reveal>
-        <WeeklyTop />
+        <div data-note="ranking">
+          <WeeklyTop />
+        </div>
       </Reveal>
       <Reveal stagger=":scope > section > *">
         <BentoBanners />

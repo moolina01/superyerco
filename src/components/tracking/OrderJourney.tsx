@@ -137,7 +137,7 @@ export function OrderJourney({ orderId = "1042", loop = false, className = "" }:
   const current = STEPS[step];
 
   return (
-    <div ref={root} className={`overflow-hidden rounded-3xl bg-white ring-1 ring-linea ${className}`}>
+    <div ref={root} data-note="seguimiento" className={`overflow-hidden rounded-3xl bg-white ring-1 ring-linea ${className}`}>
       <div className="lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
         <div className="flex flex-col lg:border-r lg:border-linea">
         {/* Encabezado */}

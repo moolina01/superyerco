@@ -111,7 +111,7 @@ function FlashCard({ id, stock, sold }: { id: string; stock: number; sold: numbe
 /** Sección del inicio: ofertas que terminan hoy a medianoche. */
 export function FlashSale() {
   return (
-    <section className="mt-8 overflow-hidden rounded-3xl bg-gradient-to-br from-oferta via-[#ea3a12] to-copihue lg:mt-12">
+    <section data-note="relampago" className="mt-8 overflow-hidden rounded-3xl bg-gradient-to-br from-oferta via-[#ea3a12] to-copihue lg:mt-12">
       <div className="lg:flex">
         {/* Encabezado con la cuenta regresiva */}
         <div className="relative flex flex-col justify-center overflow-hidden px-6 pb-5 pt-6 text-white lg:w-[300px] lg:shrink-0 lg:px-8 lg:py-10 xl:w-[340px]">
