@@ -383,13 +383,21 @@ const UserIcon = () => (
 function AccountMenu() {
   const { customer, orders, signOut } = useAccount();
   const [open, setOpen] = useState(false);
+  const [top, setTop] = useState(0);
   const close = useCallback(() => setOpen(false), []);
   const ref = useClickOutside<HTMLDivElement>(close);
   const last = orders[0];
 
   return (
     <div ref={ref} data-note="cuenta" className="relative">
-      <button onClick={() => setOpen(!open)} aria-expanded={open} className="flex items-center gap-2 text-left">
+      <button
+        onClick={() => {
+          setTop((ref.current?.getBoundingClientRect().bottom ?? 0) + 12);
+          setOpen(!open);
+        }}
+        aria-expanded={open}
+        className="flex items-center gap-2 text-left"
+      >
         {customer ? (
           <span className="relative grid h-9 w-9 place-items-center rounded-full bg-bosque font-display text-lg font-extrabold text-sol">
             {customer.name[0]}
@@ -405,7 +413,9 @@ function AccountMenu() {
       </button>
 
       {open && (
-        <div className="animate-pop-in absolute right-0 top-full z-50 mt-3 w-[min(22rem,calc(100vw-2rem))] origin-top-right rounded-2xl bg-white p-5 text-tinta shadow-xl ring-1 ring-black/5">
+        <div
+          style={{ "--acc-top": `${top}px` } as React.CSSProperties}
+          className="animate-pop-in fixed inset-x-4 top-[var(--acc-top)] z-50 mx-auto max-w-[22rem] origin-top rounded-2xl sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mx-0 sm:mt-3 sm:w-[22rem] sm:origin-top-right bg-white p-5 text-tinta shadow-xl ring-1 ring-black/5">
           {customer ? (
             <>
               <p className="font-display text-xl font-extrabold">Hola, {customer.name} 👋</p>
