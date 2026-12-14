@@ -7,6 +7,7 @@ import { ProductTile } from "./ProductCard";
 import { CouponField } from "./Coupon";
 import { EmptyCartReorder } from "./account/Reorder";
 import { CompleteOrder } from "./CompleteOrder";
+import { SecurePayment } from "./PaymentBadges";
 import { ClockIcon, etaText, useDeliveryEta } from "./FastDelivery";
 
 export function CartDrawer() {
@@ -124,6 +125,7 @@ export function CartDrawer() {
               >
                 Ir a pagar
               </Link>
+              <SecurePayment className="pt-2" />
             </div>
           </>
         )}

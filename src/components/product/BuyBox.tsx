@@ -89,7 +89,7 @@ export function BuyBox({ product, suggestion }: { product: Product; suggestion?:
         <Row icon={<path d="M4 5h16v14H4zM4 10h16M8 14h3" />}>
           <span className="flex flex-wrap items-center gap-x-8">
             Garantía de frescura
-            <a href="#" className="font-medium text-tinta underline underline-offset-2">Detalles</a>
+            <Link href="/politicas/cambios-y-devoluciones#frescura" className="font-medium text-tinta underline underline-offset-2">Detalles</Link>
           </span>
         </Row>
         <Row icon={<path d="M6 8h12l-1 12H7L6 8zM9 8V6a3 3 0 016 0v2" />}>

@@ -1,8 +1,10 @@
+import Image from "next/image";
 import Link from "next/link";
 import { branches, categories } from "@/lib/data";
 import { CategoryIcon } from "./CategoryIcon";
 import { Logo } from "./Logo";
 import { whatsappUrl } from "@/lib/contact";
+import { POLICY_LINKS } from "@/lib/policies";
 
 const Icon = ({ children }: { children: React.ReactNode }) => (
   <svg viewBox="0 0 48 48" className="h-12 w-12" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
@@ -189,7 +191,7 @@ export function Footer() {
             <FooterAccordion key={col.title} title={col.title}>
               {col.links.map((l) => (
                 <li key={l}>
-                  <a href={l === "Seguimiento de pedido" ? "/seguimiento" : "#"}>{l}</a>
+                  <Link href={POLICY_LINKS[l] ?? "#"}>{l}</Link>
                 </li>
               ))}
             </FooterAccordion>
@@ -222,7 +224,7 @@ export function Footer() {
               <ul className="mt-5 space-y-4">
                 {col.links.map((l) => (
                   <li key={l}>
-                    <a href={l === "Seguimiento de pedido" ? "/seguimiento" : "#"} className="hover:text-white hover:underline">{l}</a>
+                    <Link href={POLICY_LINKS[l] ?? "#"} className="hover:text-white hover:underline">{l}</Link>
                   </li>
                 ))}
               </ul>
@@ -267,9 +269,9 @@ export function Footer() {
         <div className="shell flex flex-col gap-3 py-6 text-sm text-crema/60 md:flex-row md:pr-24 md:items-center md:justify-between">
           <p>© 2026 Yerko Mayorista · Tu socio en el ahorro</p>
           <nav className="flex flex-wrap gap-x-5 gap-y-1">
-            <a href="#" className="hover:text-white">Términos y condiciones</a>
-            <a href="#" className="hover:text-white">Privacidad</a>
-            <a href="#" className="hover:text-white">Cookies</a>
+            <Link href="/politicas/terminos-y-condiciones" className="hover:text-white">Términos y condiciones</Link>
+            <Link href="/politicas/privacidad" className="hover:text-white">Privacidad</Link>
+            <Link href="/politicas/cookies" className="hover:text-white">Cookies</Link>
             <a href="#" className="hover:text-white">Libro de reclamos</a>
           </nav>
         </div>
@@ -277,6 +279,15 @@ export function Footer() {
           Maqueta de diseño. Precios, promociones y valoraciones referenciales. Fotos de productos:{" "}
           <a href="https://world.openfoodfacts.org" target="_blank" rel="noreferrer" className="underline">Open Food Facts</a>, CC BY-SA.
         </p>
+        <div className="shell pb-8">
+          <p className="flex w-fit items-center gap-3 rounded-2xl bg-white/5 py-2 pl-2 pr-4 ring-1 ring-white/10">
+            <Image src="/rockagency.png" alt="Rock Agency" width={36} height={36} className="rounded-lg" />
+            <span className="text-sm leading-tight text-crema/70">
+              Maqueta diseñada y desarrollada por
+              <b className="block font-semibold text-white">Rock Agency</b>
+            </span>
+          </p>
+        </div>
       </div>
     </footer>
   );

@@ -15,15 +15,21 @@ import { ProductTile } from "@/components/ProductCard";
 import { LogoBadge } from "@/components/Logo";
 import { evaluateCoupon, findCoupon } from "@/lib/coupons";
 import { FREE_SHIPPING_FROM, SHIPPING_COST, branches, formatCLP, linePrice, type Product } from "@/lib/data";
+import { MercadoPagoMark } from "@/components/PaymentBadges";
+import { POLICY_LINKS } from "@/lib/policies";
 
 type Mode = "despacho" | "retiro";
 
 const regions = ["Arica y Parinacota", "Tarapacá", "Antofagasta", "Atacama", "Coquimbo", "Valparaíso", "Región Metropolitana", "O'Higgins", "Maule", "Ñuble", "Biobío", "La Araucanía", "Los Ríos", "Los Lagos", "Aysén", "Magallanes"];
+/** Único medio de pago: Mercado Pago (integración oficial de Shopify en Chile). */
 const payments = [
-  { id: "webpay", label: "Webpay Plus", sub: "Débito, crédito y prepago", note: "Después de hacer clic en “Pagar ahora”, serás redirigido a Webpay para completar tu compra de forma segura.", redirect: true },
-  { id: "mercadopago", label: "Mercado Pago", sub: "Tarjetas, saldo y cuotas", note: "Después de hacer clic en “Pagar ahora”, serás redirigido a Mercado Pago para completar tu compra de forma segura.", redirect: true },
-  { id: "transferencia", label: "Transferencia bancaria", sub: "", note: "Te mostraremos los datos para transferir al confirmar el pedido. Lo despachamos cuando recibamos el pago.", redirect: false },
-  { id: "efectivo", label: "Pago contra entrega", sub: "", note: "Paga en efectivo o con tarjeta al recibir tu pedido.", redirect: false },
+  {
+    id: "mercadopago",
+    label: "Mercado Pago",
+    sub: "Crédito, débito, prepago y saldo Mercado Pago",
+    note: "Después de hacer clic en “Pagar ahora”, serás redirigido a Mercado Pago para completar tu compra de forma segura.",
+    redirect: true,
+  },
 ];
 
 type Address = { firstName: string; lastName: string; street: string; apt: string; city: string; region: string; zip: string; phone: string };
@@ -184,7 +190,7 @@ function PolicyLinks() {
   return (
     <nav className="mt-10 flex flex-wrap gap-x-4 gap-y-2 border-t border-[#e3e3e3] py-5 text-xs text-bosque">
       {["Política de reembolso", "Envío", "Política de privacidad", "Términos del servicio", "Contacto"].map((l) => (
-        <a key={l} href="#" className="underline underline-offset-2 hover:text-bosque-dark">
+        <a key={l} href={POLICY_LINKS[l] ?? "#"} className="underline underline-offset-2 hover:text-bosque-dark">
           {l}
         </a>
       ))}
@@ -624,18 +630,6 @@ function ThankYou({ order }: { order: Order }) {
             )}
           </div>
 
-          {order.payment.id === "transferencia" && (
-            <div className="mt-4 rounded-md border border-[#d9d9d9] p-5 text-sm">
-              <h2 className="font-semibold text-tinta">Datos para transferir</h2>
-              <p className="mt-2 text-tinta/70">
-                Yerko Mayorista SpA · RUT 76.000.000-0
-                <br />
-                Banco de ejemplo · Cuenta corriente 00-000-00000-00
-                <br />
-                Monto: <b className="text-tinta">{formatCLP(order.total)}</b> · Indica el pedido #{order.id} en el comentario.
-              </p>
-            </div>
-          )}
 
           <div className="mt-4 rounded-md border border-[#d9d9d9] p-5">
             <h2 className="font-semibold text-tinta">Detalles del pedido</h2>
@@ -726,9 +720,11 @@ const StoreMini = () => (
 
 /** Marcas de los medios de pago como texto (en Shopify se muestran los logos de cada pasarela). */
 function PayLogo({ id }: { id: string }) {
-  if (id === "webpay")
-    return <span className="rounded border border-[#d9d9d9] bg-white px-1.5 py-0.5 text-[11px] font-bold tracking-tight text-[#6b1f7c]">webpay</span>;
   if (id === "mercadopago")
-    return <span className="rounded border border-[#d9d9d9] bg-white px-1.5 py-0.5 text-[11px] font-bold tracking-tight text-[#009ee3]">mercado pago</span>;
+    return (
+      <span className="rounded border border-[#d9d9d9] bg-white px-1.5 py-1 text-[11px]">
+        <MercadoPagoMark />
+      </span>
+    );
   return null;
 }
