@@ -1,4 +1,5 @@
 import off from "./openfoodfacts.json";
+import { productPhoto } from "./imageVersion";
 
 /** Datos nutricionales reales de Open Food Facts (por código de barras). */
 export type OffInfo = {
@@ -29,7 +30,7 @@ export type Product = {
   oldPrice?: number;
   unit: string;
   emoji: string;
-  /** Foto del producto en /public/productos (Open Food Facts, CC BY-SA) */
+  /** Foto del producto en /public/productos (packshot de la marca), con ?v= para la caché */
   image?: string;
   barcode?: string;
   local?: boolean;
@@ -45,11 +46,11 @@ export const categories: Category[] = [
   { slug: "galletas-snacks", name: "Galletas y snacks", emoji: "🍪", tint: "#f5e6d8" },
 ];
 
-type Seed = Omit<Product, "image" | "id"> & { id?: string };
+type Seed = Omit<Product, "image" | "id"> & { id?: string; image?: string };
 
 function p(seed: Seed): Product {
   const id = seed.id ?? slugify(`${seed.brand} ${seed.name}`);
-  return { ...seed, id, image: seed.barcode ? `/productos/${seed.barcode}.jpg` : undefined };
+  return { ...seed, id, image: seed.image ? productPhoto(seed.image) : seed.barcode ? productPhoto(`${seed.barcode}.jpg`) : undefined };
 }
 
 function slugify(s: string) {
@@ -58,31 +59,30 @@ function slugify(s: string) {
 
 export const products: Product[] = [
   // Pescados y fiambres
-  p({ barcode: "7809611719171", name: "Filete de salmón atlántico", brand: "Aqua", category: "carnes-pescados", price: 13990, oldPrice: 15990, unit: "1 kg aprox.", emoji: "🍣", local: true, description: "Filete de salmón atlántico congelado, sin espinas. Cultivado en Chile." }),
-  p({ barcode: "7809611719188", name: "Porciones de salmón atlántico", brand: "Aqua", category: "carnes-pescados", price: 8990, unit: "500 g", emoji: "🍣", local: true, description: "Porciones individuales de salmón listas para el sartén o el horno." }),
-  p({ barcode: "7801268002248", name: "Salmón en trozos al agua", brand: "Angelmó", category: "carnes-pescados", price: 2990, unit: "190 g", emoji: "🥫", description: "Trozos de salmón en conserva, ideales para ensaladas y sándwiches." }),
-  p({ barcode: "7801907012492", name: "Jamón planchado", brand: "San Jorge", category: "carnes-pescados", price: 1990, unit: "200 g", emoji: "🥓", description: "Jamón planchado laminado, para el pan de once." }),
-  p({ barcode: "7801930018195", name: "Jamón de pierna acaramelado", brand: "PF", category: "carnes-pescados", price: 2690, oldPrice: 2990, unit: "200 g", emoji: "🥓", description: "Jamón de pierna con un toque acaramelado, laminado." }),
-  p({ barcode: "7801930000039", name: "Salchichas de pavo", brand: "PF", category: "carnes-pescados", price: 1990, unit: "10 un", emoji: "🌭", description: "Salchichas de pavo, perfectas para completos." }),
+  p({ image: "my-salmon-ahumado-100g.jpg", name: "Salmón ahumado en frío", brand: "My Salmon", category: "carnes-pescados", price: 4990, unit: "100 g", emoji: "🍣", local: true, description: "Rebanadas de salmón ahumado en frío, listas para servir. Origen 100% Patagonia." }),
+  p({ barcode: "7809611719188", name: "Filete de salmón atlántico", brand: "Aqua", category: "carnes-pescados", price: 8990, unit: "500 g", emoji: "🍣", local: true, description: "Filete de salmón atlántico con piel, congelado. Fuente de omega 3, listo para el sartén o el horno." }),
+  p({ image: "san-jorge-jamon-artesanal-200g.jpg", name: "Jamón artesanal", brand: "San Jorge", category: "carnes-pescados", price: 1990, unit: "200 g", emoji: "🥓", description: "Jamón artesanal laminado, sin gluten. Para el pan de la once." }),
+  p({ barcode: "7801930014593", name: "Jamón de pierna acaramelado corte pluma", brand: "PF", category: "carnes-pescados", price: 2690, oldPrice: 2990, unit: "125 g", emoji: "🥓", description: "Jamón de pierna con un toque acaramelado, en corte pluma. Sin gluten." }),
+  p({ barcode: "7801930000923", name: "Salchichas de pavo", brand: "PF", category: "carnes-pescados", price: 1990, unit: "5 un · 250 g", emoji: "🌭", description: "Salchichas de pavo, perfectas para completos. Sin gluten." }),
 
   // Lácteos y quesos
-  p({ barcode: "7801930018829", name: "Queso mantecoso laminado", brand: "Frutillar", category: "lacteos", price: 4290, oldPrice: 4990, unit: "250 g", emoji: "🧀", local: true, description: "Queso mantecoso suave, laminado y listo para servir." }),
-  p({ barcode: "7808743606458", name: "Queso mantecoso laminado con merkén", brand: "Arquenco", category: "lacteos", price: 3690, unit: "250 g", emoji: "🧀", local: true, description: "Queso mantecoso con merkén, el ají ahumado tradicional chileno." }),
+  p({ barcode: "7801930018829", name: "Queso mantecoso laminado", brand: "Frutillar", category: "lacteos", price: 4290, oldPrice: 4990, unit: "500 g", emoji: "🧀", local: true, description: "Queso mantecoso suave, laminado y listo para servir." }),
+  p({ barcode: "7804619570113", name: "Queso mantecoso lámina gruesa", brand: "Las Parcelas de Valdivia", category: "lacteos", price: 3690, unit: "470 g", emoji: "🧀", local: true, description: "Queso mantecoso premium en lámina gruesa, sin lactosa. Hecho en el sur de Chile." }),
   p({ barcode: "7802920116013", name: "Queso parmesano rallado", brand: "Colun", category: "lacteos", price: 1690, unit: "40 g", emoji: "🧀", local: true, description: "Parmesano rallado Colun, ideal para pastas y gratinados." }),
-  p({ barcode: "7802920009070", name: "Yoghurt batido natural", brand: "Colun", category: "lacteos", price: 490, unit: "120 g", emoji: "🥛", local: true, description: "Yoghurt natural sin azúcar añadida, 0% materia grasa." }),
+  p({ barcode: "7802920009070", name: "Yoghurt batido natural", brand: "Colun", category: "lacteos", price: 490, unit: "150 g", emoji: "🥛", local: true, description: "Yoghurt natural no endulzado, sin lactosa y 0% materia grasa. 9 g de proteínas por porción." }),
   p({ barcode: "7802900001308", name: "Leche natural entera", brand: "Soprole", category: "lacteos", price: 1190, unit: "1 L", emoji: "🥛", description: "Leche entera larga vida." }),
   p({ barcode: "7802900121013", name: "Mantequilla con sal", brand: "Soprole", category: "lacteos", price: 3290, oldPrice: 3690, unit: "250 g", emoji: "🧈", description: "Mantequilla con sal, cremosa y fácil de untar." }),
 
   // Panadería
-  p({ barcode: "7803468001762", name: "Pan integral multigrano", brand: "Castaño", category: "panaderia", price: 2990, unit: "600 g", emoji: "🍞", description: "Pan de molde integral con semillas." }),
-  p({ barcode: "7803468002264", name: "Pan centeno maravilla", brand: "Castaño", category: "panaderia", price: 2890, unit: "540 g", emoji: "🍞", description: "Pan de centeno con semillas de maravilla, estilo alemán." }),
-  p({ barcode: "7803403003271", name: "Pan blanco de molde", brand: "Ideal", category: "panaderia", price: 2490, oldPrice: 2790, unit: "1 un", emoji: "🍞", description: "Pan de molde blanco, suave y esponjoso." }),
-  p({ barcode: "7803403004018", name: "Pan completo artesano brioche", brand: "Ideal", category: "panaderia", price: 2690, unit: "6 un", emoji: "🌭", description: "Pan brioche para completos." }),
+  p({ barcode: "7803468001762", name: "Pan multigrano proteína", brand: "Castaño", category: "panaderia", price: 2990, unit: "620 g", emoji: "🍞", description: "Pan integral con granos y semillas, 100% granos enteros. 10 g de proteína por porción." }),
+  p({ image: "castano-calabaza-proteina-600g.jpg", name: "Pan calabaza proteína", brand: "Castaño", category: "panaderia", price: 2890, unit: "600 g", emoji: "🍞", description: "Pan integral con semillas de calabaza y sésamo, 100% granos enteros y vegano. 10 g de proteína por porción." }),
+  p({ barcode: "7803403003271", name: "Pan blanco de molde", brand: "Ideal", category: "panaderia", price: 2490, oldPrice: 2790, unit: "750 g · extra grande", emoji: "🍞", description: "Pan de molde blanco extra grande, más suave y esponjoso. Rebanada más grande." }),
+  p({ barcode: "7803403004018", name: "Pan completo artesano brioche", brand: "Ideal", category: "panaderia", price: 2690, unit: "6 un · 370 g", emoji: "🌭", description: "Pan brioche para completos, suave y con sabor a mantequilla. Bajo en grasa total." }),
 
   // Despensa
   p({ barcode: "7802810012029", name: "Aceite vegetal", brand: "Belmont", category: "despensa", price: 3290, unit: "1 L", emoji: "🫒", description: "Aceite vegetal para todo uso." }),
-  p({ barcode: "7801420000044", name: "Arroz para sushi", brand: "Tucapel", category: "despensa", price: 2490, unit: "400 g", emoji: "🍚", description: "Arroz de grano corto, ideal para sushi." }),
-  p({ barcode: "7613033907289", name: "Café instantáneo Tradición", brand: "Nescafé", category: "despensa", price: 6990, oldPrice: 7990, unit: "150 g", emoji: "☕", description: "Café instantáneo tradicional en tarro." }),
+  p({ barcode: "7801420000044", name: "Arroz para sushi", brand: "Tucapel", category: "despensa", price: 2490, unit: "400 g", emoji: "🍚", description: "Arroz de grano corto para preparar sushi. Incluye algas y palitos." }),
+  p({ barcode: "7613033907289", name: "Café instantáneo Tradición", brand: "Nescafé", category: "despensa", price: 6990, oldPrice: 7990, unit: "170 g", emoji: "☕", description: "Café instantáneo en polvo, 100% café de origen responsable. Sabor y aroma intenso." }),
   p({ barcode: "7801875002150", name: "Té negro con arándanos y maqui", brand: "Supremo", category: "despensa", price: 2290, unit: "20 bolsitas", emoji: "🍵", local: true, description: "Té negro con arándanos y maqui, el superfruto nativo de Chile." }),
   p({ barcode: "7801875047113", name: "Té Ceylán premium", brand: "Supremo", category: "despensa", price: 1990, unit: "20 bolsitas", emoji: "🍵", description: "Té negro Ceylán en bolsitas." }),
   p({ barcode: "7802950009408", name: "Manjar tradicional", brand: "Nestlé", category: "despensa", price: 1490, unit: "200 g", emoji: "🍯", description: "Manjar tradicional, para pan, postres y kuchen." }),
@@ -90,16 +90,16 @@ export const products: Product[] = [
   p({ barcode: "7802810034052", name: "Dulce de membrillo", brand: "Watt's", category: "despensa", price: 2190, unit: "250 g", emoji: "🍐", description: "Dulce de membrillo, ideal con queso." }),
 
   // Bebidas
-  p({ barcode: "7802107000869", name: "Cerveza Torobayo", brand: "Kunstmann", category: "bebidas", price: 2290, oldPrice: 2690, unit: "500 ml", emoji: "🍺", local: true, description: "Cerveza ale ámbar de sabor intenso. Venta solo a mayores de 18 años." }),
+  p({ barcode: "7802107000869", name: "Cerveza Torobayo", brand: "Kunstmann", category: "bebidas", price: 2290, oldPrice: 2690, unit: "500 ml", emoji: "🍺", local: true, description: "Torobayo sin filtrar, edición limitada en botella con tapón mecánico. 5,0° G.L., de Valdivia. Venta solo a mayores de 18 años." }),
   p({ barcode: "7802100020130", name: "Cerveza lager", brand: "Escudo", category: "bebidas", price: 990, unit: "350 ml", emoji: "🍺", description: "Cerveza lager en lata. Venta solo a mayores de 18 años." }),
-  p({ barcode: "7802810006677", name: "Néctar de damasco", brand: "Watt's", category: "bebidas", price: 490, unit: "200 ml", emoji: "🧃", description: "Néctar de damasco en caja individual." }),
+  p({ image: "watts-nectar-damasco-1-5l.jpg", name: "Néctar de damasco", brand: "Watt's", category: "bebidas", price: 490, unit: "1,5 L", emoji: "🧃", description: "Néctar de fruta natural, reducido en calorías y endulzado con stevia." }),
 
   // Galletas y snacks
   p({ barcode: "7802215512261", name: "Galletas Frac clásica", brand: "Costa", category: "galletas-snacks", price: 990, unit: "130 g", emoji: "🍪", description: "Galletas de chocolate rellenas con crema de vainilla." }),
   p({ barcode: "7802215501968", name: "Galletas Soda", brand: "Costa", category: "galletas-snacks", price: 690, oldPrice: 890, unit: "180 g", emoji: "🍘", description: "Galletas de soda clásicas." }),
-  p({ barcode: "7613032590369", name: "Galletas Niza", brand: "McKay", category: "galletas-snacks", price: 890, unit: "150 g", emoji: "🍪", description: "Galletas Niza, clásicas para la once." }),
-  p({ barcode: "7802230082831", name: "Galletas Criollitas", brand: "McKay", category: "galletas-snacks", price: 790, unit: "100 g", emoji: "🍘", description: "Galletas saladas Criollitas." }),
-  p({ barcode: "7613030612339", name: "Chocolate Super 8", brand: "Nestlé", category: "galletas-snacks", price: 390, unit: "29 g", emoji: "🍫", description: "Barra de galleta bañada en chocolate." }),
+  p({ barcode: "7613032590369", name: "Galletas Niza", brand: "McKay", category: "galletas-snacks", price: 890, unit: "150 g", emoji: "🍪", description: "Galletas Niza con cristales de azúcar, clásicas para la once." }),
+  p({ barcode: "7802230082831", name: "Galletas Criollitas", brand: "McKay", category: "galletas-snacks", price: 790, unit: "100 g", emoji: "🍘", description: "Galletas Criollitas sabor vainilla con cristales de azúcar, en su envase retro." }),
+  p({ barcode: "7613030612339", name: "Chocolate Super 8", brand: "Nestlé", category: "galletas-snacks", price: 390, unit: "29 g", emoji: "🍫", description: "Oblea bañada con cobertura sabor chocolate." }),
 ];
 
 export const branches = ["Concepción", "Talcahuano", "San Pedro de la Paz", "Chiguayante", "Hualpén", "Coronel"];

@@ -37,7 +37,7 @@ async function toJpeg(res: ImageResponse) {
 async function photo(path?: string) {
   if (!path) return null;
   try {
-    const b = await readFile(join(root, "public", path));
+    const b = await readFile(join(root, "public", path.split("?")[0]));
     return `data:image/jpeg;base64,${b.toString("base64")}`;
   } catch {
     return null;

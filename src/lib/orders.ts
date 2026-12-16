@@ -17,7 +17,7 @@ export const SEED_ORDERS: PastOrder[] = [
       { id: "soprole-leche-natural-entera", qty: 6 },
       { id: "ideal-pan-blanco-de-molde", qty: 2 },
       { id: "colun-yoghurt-batido-natural", qty: 12 },
-      { id: "san-jorge-jamon-planchado", qty: 2 },
+      { id: "san-jorge-jamon-artesanal", qty: 2 },
       { id: "frutillar-queso-mantecoso-laminado", qty: 1 },
       { id: "soprole-mantequilla-con-sal", qty: 1 },
       { id: "nescafe-cafe-instantaneo-tradicion", qty: 1 },

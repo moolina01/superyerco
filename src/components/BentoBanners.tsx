@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { formatCLP } from "@/lib/data";
+import { productPhoto } from "@/lib/imageVersion";
 import { getKit, kitLines, kitTotals } from "@/lib/kits";
 
 const kitPrice = (slug: string) => formatCLP(kitTotals(kitLines(getKit(slug)!)).total);
@@ -8,7 +9,7 @@ const kitPrice = (slug: string) => formatCLP(kitTotals(kitLines(getKit(slug)!)).
 function Photo({ code, alt, className = "" }: { code: string; alt: string; className?: string }) {
   return (
     <div className={`overflow-hidden rounded-xl bg-white shadow-lg ring-2 ring-white/70 md:rounded-2xl md:ring-4 transition duration-500 ${className}`}>
-      <Image src={`/productos/${code}.jpg`} alt={alt} fill sizes="240px" className="object-cover" />
+      <Image src={productPhoto(`${code}.jpg`)} alt={alt} fill sizes="240px" className="object-cover" />
     </div>
   );
 }

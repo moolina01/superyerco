@@ -11,13 +11,13 @@ import { products } from "./data";
 export type SocialPost = { url: string; caption: string };
 
 const posts: Record<string, SocialPost> = {
-  "aqua-filete-de-salmon-atlantico": { url: "#", caption: "Salmón al horno en 20 minutos" },
+  "my-salmon-salmon-ahumado-en-frio": { url: "#", caption: "Tabla de salmón ahumado para la once" },
   "kunstmann-cerveza-torobayo": { url: "#", caption: "La chela del verano, por caja" },
   "costa-galletas-frac-clasica": { url: "#", caption: "Postre de Frac sin horno" },
   "soprole-mantequilla-con-sal": { url: "#", caption: "El truco del pan amasado" },
   "nescafe-cafe-instantaneo-tradicion": { url: "#", caption: "Café helado casero" },
   "nestle-chocolate-super-8": { url: "#", caption: "¿Cuántos Super 8 trae la caja?" },
-  "arquenco-queso-mantecoso-laminado-con-merken": { url: "#", caption: "Tabla de quesos para la previa" },
+  "las-parcelas-de-valdivia-queso-mantecoso-lamina-gruesa": { url: "#", caption: "Tabla de quesos para la previa" },
   "nestle-manjar-tradicional": { url: "#", caption: "Panqueques con manjar para la once" },
 };
 

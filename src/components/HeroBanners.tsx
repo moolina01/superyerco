@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { LogoBadge } from "./Logo";
 import { ClockIcon } from "./FastDelivery";
+import { productPhoto } from "@/lib/imageVersion";
 
 /** Líneas de velocidad (a la izquierda del reloj). */
 function SpeedLines({ className = "", animated = false }: { className?: string; animated?: boolean }) {
@@ -65,7 +66,7 @@ function BigClock({ className = "" }: { className?: string }) {
   );
 }
 
-const img = (code: string) => `/productos/${code}.jpg`;
+const img = (code: string) => productPhoto(`${code}.jpg`);
 
 function Photo({ code, alt, className = "" }: { code: string; alt: string; className?: string }) {
   return (

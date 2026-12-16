@@ -5,7 +5,7 @@ const BEST_SELLER_IDS = [
   "kunstmann-cerveza-torobayo",
   "colun-yoghurt-batido-natural",
   "ideal-pan-blanco-de-molde",
-  "aqua-filete-de-salmon-atlantico",
+  "my-salmon-salmon-ahumado-en-frio",
   "nescafe-cafe-instantaneo-tradicion",
   "costa-galletas-frac-clasica",
   "frutillar-queso-mantecoso-laminado",
